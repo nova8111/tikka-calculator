@@ -37,15 +37,6 @@ button{font-family:inherit}
 .hero-sub{flex-basis:100%;order:3;margin:2px 0 0;color:var(--muted);font-size:13.5px}
 .hero .btn{order:2}
 .topbar{position:sticky;top:0;z-index:50;background:rgba(255,248,239,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 16px 10px}
-.split .ctl{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;margin-bottom:6px}
-.split .ctl .field{grid-template-columns:auto 118px;gap:10px;margin:4px 0}
-.split .seg{margin:4px 0;min-width:270px}
-.split-t td,.split-t th{white-space:nowrap}
-.split-t td b{font-size:15px}
-.split-t td small{display:block;color:var(--muted);font-size:12px;font-weight:500}
-.split-t tr.sum td{background:#F7EFE5;font-weight:700}
-.split-t tr.key td{background:var(--good-soft)}
-.topbar-in{max-width:1280px;margin:0 auto}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
@@ -155,6 +146,13 @@ details.card summary{cursor:pointer;font-weight:800;font-size:15px}
 footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:var(--muted)}
 [hidden]{display:none!important}
 
+.kpis6{grid-template-columns:repeat(6,1fr);margin-top:8px;gap:8px}
+.kpi.sm{padding:6px 10px;border-top-width:3px;border-top-color:#5B7DB1}
+.kpi.sm .l{font-size:10px}
+.kpi.sm .v{font-size:21px}
+.kpi.sm .s{font-size:11px}
+#d5{border-top-color:#8A7F76}
+.kpnote{font-size:11.5px;color:var(--muted);margin-top:4px}
 @media (max-width:960px){
   .layout{grid-template-columns:minmax(0,1fr)}
   .inputs{position:static;max-height:none;overflow:visible}
@@ -166,17 +164,14 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
   .hero .dot{width:16px;height:16px}
   .hero .btn{order:3;margin-top:6px;padding:5px 12px}
   .hero-sub{order:2}
-  .split-t th{font-size:10px;padding:6px 4px;letter-spacing:0}
-  .split-t td{padding:7px 4px;font-size:11.5px}
-  .split-t td:first-child{white-space:normal;min-width:78px;max-width:92px;font-size:11.5px}
-  .split-t td b{font-size:12.5px} .split-t td small{font-size:10px}
-  .split-t td .muted{font-size:10px}
-  .split .ctl .field{grid-template-columns:1fr 100px}
-  .split .seg{min-width:0;width:100%}
   .topbar{padding:6px 10px 6px}
   .kpis{grid-template-columns:repeat(2,1fr);gap:6px}
   .kpi{padding:6px 10px;border-top-width:3px}
   .kpi .l{font-size:10px} .kpi .v{font-size:19px} .kpi .s{display:none}
+  .kpis6{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+  .kpi.sm{padding:4px 7px} .kpi.sm .l{font-size:8.5px;line-height:1.15} .kpi.sm .v{font-size:15px}
+  .kpnote{display:none}
+  :root{--topbar-h:190px}
   main{padding:8px 10px 30px} .card{padding:14px}
   .fn-row{grid-template-columns:1fr;gap:2px} .fn-row .am{text-align:left}
   .barrow{grid-template-columns:1fr}
@@ -202,6 +197,15 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
       <div class="kpi" id="k3"><div class="l">Cash in my hand / month</div><div class="v" id="kv3">–</div><div class="s" id="ks3"></div></div>
       <div class="kpi" id="k4"><div class="l">Funding back in</div><div class="v" id="kv4">–</div><div class="s" id="ks4"></div></div>
     </div>
+    <div class="kpis kpis6" aria-live="polite" aria-label="Per-day numbers, after food and packaging cost">
+      <div class="kpi sm" id="d1"><div class="l">Live sales / day</div><div class="v" id="dv1">–</div><div class="s" id="ds1"></div></div>
+      <div class="kpi sm" id="d2"><div class="l">Online sales / day</div><div class="v" id="dv2">–</div><div class="s" id="ds2"></div></div>
+      <div class="kpi sm" id="d3"><div class="l">Online after commission</div><div class="v" id="dv3">–</div><div class="s" id="ds3"></div></div>
+      <div class="kpi sm" id="d4"><div class="l">Total sales / day</div><div class="v" id="dv4">–</div><div class="s" id="ds4"></div></div>
+      <div class="kpi sm" id="d5"><div class="l">Fixed expenses / day</div><div class="v" id="dv5">–</div><div class="s" id="ds5"></div></div>
+      <div class="kpi sm" id="d6"><div class="l">Profit / day</div><div class="v" id="dv6">–</div><div class="s" id="ds6"></div></div>
+    </div>
+    <div class="kpnote">Per-day boxes are after food &amp; packaging cost (and after commission where shown), before fixed costs.</div>
   </div>
 </div>
 
@@ -213,20 +217,6 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 <main>
 <!-- ================= CALCULATOR ================= -->
 <section id="panelCalc" role="tabpanel" aria-labelledby="tabCalc">
- <div class="card split">
-  <h2>Online vs shop sales</h2>
-  <p class="sub">Change the online share or the platform's cut and every number on the page follows.</p>
-  <div class="ctl">
-    <div class="field"><label for="onlineShare">Online share of orders (%) <span class="est">est.</span></label><input class="inp" id="onlineShare" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
-    <div class="field"><label for="onlineComm">Platform takes (%)</label><input class="inp" id="onlineComm" type="number" inputmode="decimal" min="0" max="100" step="0.5"></div>
-    <div><div class="seg" role="group" aria-label="Commission is charged on">
-      <button type="button" data-ob="price" aria-pressed="true">of selling price</button>
-      <button type="button" data-ob="margin" aria-pressed="false">of my margin</button>
-    </div></div>
-  </div>
-  <div class="tw"><table class="t split-t" id="splitTable"></table></div>
-  <div class="note" id="onlineHint" style="margin-top:8px"></div>
- </div>
  <div class="layout">
   <aside class="inputs" aria-label="Your inputs">
     <div class="card">
@@ -241,6 +231,19 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
         <label for="kg">…or boneless chicken sold per day (kg)</label>
         <input class="inp" id="kg" type="number" inputmode="decimal" min="0" step="0.5">
         <div class="hint" id="kgHint"></div>
+      </div>
+      <div class="field">
+        <label for="onlineShare">Online share of orders (%) <span class="est">est.</span></label>
+        <input class="inp" id="onlineShare" type="number" inputmode="decimal" min="0" max="100" step="1">
+      </div>
+      <div class="field">
+        <label for="onlineComm">Platform commission (%)</label>
+        <input class="inp" id="onlineComm" type="number" inputmode="decimal" min="0" max="100" step="0.5">
+        <div class="seg" role="group" aria-label="Commission is charged on" style="grid-column:1/-1">
+          <button type="button" data-ob="price" aria-pressed="true">of selling price</button>
+          <button type="button" data-ob="margin" aria-pressed="false">of my margin</button>
+        </div>
+        <div class="hint" id="onlineHint"></div>
       </div>
       <div class="field">
         <label for="days">Trading days per month</label>
@@ -680,7 +683,7 @@ function update(){
   $('kgHint').textContent=m.avgG>0?('Average '+num(m.avgG,0)+' g of boneless chicken per order at your mix. Tandoori uses none, so it does not count here.'):'Set grams of chicken in Sales mix settings to use this.';
   renderVerdict(C);
   renderExtraBits(C);
-  renderSplit(C);
+  renderDay(C);
   renderMixOut(C);
   renderView(C);
   renderLine(C);
@@ -702,35 +705,24 @@ function renderExtraBits(C){
   else w.textContent='GST is being deducted from your sales.';
   $('consNote').innerHTML='Adds <b>'+inr(m.cpi)+'</b> to each item that has “+ packaging” ticked (average <b>'+inr(m.consum)+'</b> per item across the mix, <b>'+inr(C.consumAmt)+'</b> a month).';
 }
-function renderSplit(C){
+function renderDay(C){
   var days=C.days||1,o=C.m.oShare;
-  var sales=C.sales,onS=sales*o,shS=sales-onS;
-  var comm=C.platformAmt;
-  var fp=C.cogs+C.consumAmt,onF=fp*o,shF=fp-onF;
-  var onRecv=onS-comm,shRecv=shS;
-  var onLeft=onRecv-onF,shLeft=shRecv-shF;
-  function cell(mv,sign,cl){var v=mv;return '<td class="'+(cl||'')+'"><b>'+inr(sign*v/days)+'</b> <span class="muted">/day</span><small>'+inr(sign*v)+' /month</small></td>'}
-  var defs=[
-    ['Sales (after GST)',shS,onS,sales,1,''],
-    ['Platform commission',0,comm,comm,-1,''],
-    ['<b>Money received after commission</b>',shRecv,onRecv,shRecv+onRecv,1,'sum'],
-    ['Food &amp; packaging cost',shF,onF,fp,-1,''],
-    ['<b>Left before rent &amp; fixed costs</b>',shLeft,onLeft,shLeft+onLeft,1,'key']
-  ];
-  var h;
-  if(window.matchMedia&&window.matchMedia('(max-width:640px)').matches){
-    h='';
-    [['Shop (live sales) · '+pct(1-o,0)+' of orders',1],['Online orders · '+pct(o,0)+' of orders',2],['Total',3]].forEach(function(ch){
-      h+='<thead><tr><th colspan="2" style="text-align:left">'+ch[0]+'</th></tr></thead><tbody>';
-      defs.forEach(function(d){h+='<tr class="'+d[5]+'"><td>'+d[0]+'</td>'+cell(d[ch[1]],d[4])+'</tr>'});
-      h+='</tbody>';
-    });
-  }else{
-    h='<thead><tr><th>Per day and per month</th><th>Shop (live sales)<br>'+pct(1-o,0)+' of orders</th><th>Online orders<br>'+pct(o,0)+' of orders</th><th>Total</th></tr></thead><tbody>';
-    defs.forEach(function(d){h+='<tr class="'+d[5]+'"><td>'+d[0]+'</td>'+cell(d[1],d[4])+cell(d[2],d[4])+cell(d[3],d[4])+'</tr>'});
-    h+='</tbody>';
-  }
-  $('splitTable').innerHTML=h;
+  var shopS=C.sales*(1-o),onS=C.sales*o;
+  var fp=C.cogs+C.consumAmt;
+  var shopLeft=shopS-fp*(1-o);
+  var onLeft=onS-fp*o;
+  var onAfter=onLeft-C.platformAmt;
+  var total=shopLeft+onAfter;
+  var fixedDay=(C.fixedTotal+C.rentPctAmt)/days;
+  var profitDay=C.profit/days;
+  function put(id,v,sub,colour){$('dv'+id).textContent=inr(v);$('dv'+id).className='v'+(colour?' '+cls(v):'');$('ds'+id).textContent=sub}
+  put(1,shopLeft/days,'of '+inr(shopS/days)+' live sales');
+  put(2,onLeft/days,'of '+inr(onS/days)+' online sales');
+  put(3,onAfter/days,'commission −'+inr(C.platformAmt/days));
+  put(4,total/days,'of '+inr(C.sales/days)+' total sales');
+  put(5,fixedDay,inr(C.fixedTotal+C.rentPctAmt)+' a month ÷ '+days+' days');
+  put(6,profitDay,inr(C.profit)+' a month',true);
+  $('d6').className='kpi sm '+(profitDay>0?'k-pos':(profitDay<0?'k-neg':''));
 }
 function renderKpis(C){
   var u=S.unitName;
@@ -1224,7 +1216,6 @@ function init(){
   });
 
   /* topbar height -> css var */
-  if(window.matchMedia){var mq=window.matchMedia('(max-width:640px)');var onmq=function(){update()};if(mq.addEventListener)mq.addEventListener('change',onmq);else if(mq.addListener)mq.addListener(onmq);}
   var tb=$('topbar');
   function setH(){document.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px')}
   setH();window.addEventListener('resize',setH);
