@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tikka Profit &amp; Break-even Calculator</title>
-<meta name="description" content="Private profit, break-even and payback calculator for a tikka food business.">
+<title>Kababi relaunch costing plan</title>
+<meta name="description" content="Kababi relaunch costing plan: profit, break-even and payback calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -165,7 +165,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 <header class="topbar" id="topbar">
   <div class="topbar-in">
     <div class="brandrow">
-      <div class="brand"><span class="dot" aria-hidden="true"></span><div>Tikka Profit &amp; Break-even<small>Private planning tool · all amounts in ₹</small></div></div>
+      <div class="brand"><span class="dot" aria-hidden="true"></span><div>Kababi relaunch costing plan<small>Profit, break-even &amp; payback · private planning tool · all amounts in ₹</small></div></div>
       <div class="actions">
         <button class="btn primary" id="btnCopy" type="button">Copy summary</button>
         <button class="btn" id="btnReset" type="button">Reset to my plan</button>
@@ -215,6 +215,18 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
     </div>
 
     <div class="card">
+      <h2>Online orders (delivery apps)</h2>
+      <p class="sub">Platform commission is paid only on the online share of your orders.</p>
+      <div class="field"><label for="onlineShare">Share of orders that are online (%) <span class="est">est.</span></label><input class="inp" id="onlineShare" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
+      <div class="field"><label for="onlineComm">Platform takes (%)</label><input class="inp" id="onlineComm" type="number" inputmode="decimal" min="0" max="100" step="0.5"></div>
+      <div class="seg" role="group" aria-label="Commission is charged on">
+        <button type="button" data-ob="price" aria-pressed="true">of selling price</button>
+        <button type="button" data-ob="margin" aria-pressed="false">of my margin</button>
+      </div>
+      <div class="hint note" id="onlineHint" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
       <h2>Rent</h2>
       <p class="sub">Includes electricity (as in your plan).</p>
       <div class="seg" role="group" aria-label="Rent type">
@@ -252,8 +264,10 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 
     <div class="card">
       <h2>Tax</h2>
-      <div class="field"><label for="tax">GST on sales (%) <span class="est">est.</span></label><input class="inp" id="tax" type="number" inputmode="decimal" min="0" max="100" step="0.5"></div>
+      <p class="sub">Set to 0 while you are below the GST limit. Turn it on once you cross it.</p>
+      <div class="field"><label for="tax">GST on sales (%)</label><input class="inp" id="tax" type="number" inputmode="decimal" min="0" max="100" step="0.5"></div>
       <div class="field"><label for="taxIncl">Menu prices already include GST</label><input id="taxIncl" type="checkbox" style="width:20px;height:20px;accent-color:#C8264F"></div>
+      <div class="hint note" id="gstWarn"></div>
     </div>
 
     <details class="card">
@@ -313,7 +327,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 <section id="panelMix" role="tabpanel" aria-labelledby="tabMix" hidden>
   <div class="card">
     <h2>Sales mix &amp; product economics</h2>
-    <p class="sub">Price and cost come only from here. The calculator uses the average of this table.</p>
+    <p class="sub">Price and cost come only from here. The calculator uses the average of this table. Edit the “Cost per item” of any product directly.</p>
     <div class="chips" id="presets">
       <button class="chip" type="button" data-preset="guess">My guess</button>
       <button class="chip" type="button" data-preset="cheap">More of the cheap items</button>
@@ -327,7 +341,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 
   <div class="card">
     <h2>Cost of chicken</h2>
-    <p class="sub">Your batch maths. Cost per product = grams of chicken × cost per kg + other ingredients &amp; packaging.</p>
+    <p class="sub">Your batch maths. Automatic cost per item = grams of chicken × cost per kg + other ingredients. You can overwrite any product's cost in the table above (press “auto” to go back).</p>
     <div class="mixgrid mg2">
       <div class="field"><label for="chKg">Chicken (₹ per kg)</label><input class="inp" id="chKg" type="number" inputmode="decimal" min="0" step="5"></div>
       <div class="field"><label for="batchKg">Batch size (kg)</label><input class="inp" id="batchKg" type="number" inputmode="decimal" min="0.1" step="0.5"></div>
@@ -336,7 +350,16 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
       <div class="field"><span class="lab">All-in cost per kg of raw chicken</span><span class="calc-box" id="allin">–</span></div>
       <div class="field"><label for="waste">Wastage &amp; spoilage (% of food cost) <span class="est">est.</span></label><input class="inp" id="waste" type="number" inputmode="decimal" min="0" max="100" step="0.5"></div>
     </div>
-    <p class="note">Grams are raw chicken per serving including shrinkage. Tandoori thigh is bone-in: 0 g here, its ₹ cost sits in “Other cost”.</p>
+    <p class="note">Grams are raw chicken per serving including shrinkage. Tandoori thigh is bone-in: 0 g here, its ₹70 sits in “Other ingredients”. Wastage is added on top of every product cost.</p>
+  </div>
+
+  <div class="card">
+    <h2>General consumption (tissue, cover, box…)</h2>
+    <p class="sub">Small costs on every sale. “Per item sold” is charged once per product sold; “per order” is shared across the items in one order. Tick “+ packaging” per product in the table above to include or skip it (tandoori is off because its ₹70 already includes everything).</p>
+    <div class="field" style="max-width:420px"><label for="ipo">Average items per order</label><input class="inp" id="ipo" type="number" inputmode="decimal" min="1" step="0.1"></div>
+    <div class="tw"><table class="t mixt" id="consTable"></table></div>
+    <button class="btn small" id="addCons" type="button" style="margin-top:10px">+ Add a cost</button>
+    <p class="note" style="margin-top:8px" id="consNote"></p>
   </div>
 
   <div class="card">
@@ -364,35 +387,41 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function defaults(){
   return {
-    v:1,
+    v:2,
     unitName:'order',
     units:95, days:28, plan:95,
     rentMode:'fixed', rentFixed:15000, rentPct:8,
     fixed:[
-      {id:1,name:'Staff salaries',amt:75000,on:true},
-      {id:2,name:'Owner’s salary (paid to me)',amt:0,on:true,owner:true},
-      {id:3,name:'Accountant, GST filing & licences',amt:2000,on:true,est:true},
-      {id:4,name:'Marketing & promotions',amt:3000,on:true,est:true},
-      {id:5,name:'Repairs & maintenance',amt:1500,on:true,est:true},
-      {id:6,name:'Internet, phone & POS software',amt:1000,on:true,est:true},
-      {id:7,name:'Insurance',amt:600,on:false,est:true},
-      {id:8,name:'Loan interest (if any)',amt:0,on:false,est:true}
+      {id:1,name:'Chef (master) salary',amt:35000,on:true},
+      {id:2,name:'Helper salary',amt:15000,on:true},
+      {id:3,name:'Support / building staff salary',amt:15000,on:true},
+      {id:4,name:'Staff stay & food',amt:10000,on:true},
+      {id:5,name:'Marketing',amt:3000,on:true},
+      {id:6,name:'Maintenance & cleaning',amt:3000,on:true},
+      {id:7,name:'Internet',amt:1000,on:true},
+      {id:8,name:'Owner’s salary (paid to me)',amt:0,on:true,owner:true}
     ],
     nextId:20,
     setup:200000, deposit:45000, reserve:100000,
-    tax:5, taxIncl:true,
+    tax:0, taxIncl:true,
     chKg:250, batchKg:10, masala:1500, proc:1000, waste:5,
+    onlineShare:20, onlineComm:25, onlineBasis:'price',
+    itemsPerOrder:1,
+    consum:[
+      {name:'Packaging box / foil / wrap',amt:2,basis:'item',on:true},
+      {name:'Tissue / napkin',amt:0.5,basis:'order',on:true,est:true},
+      {name:'Carry cover / bag',amt:1,basis:'order',on:true,est:true}
+    ],
     products:[
-      {name:'Boneless Tikka Plate – Plain',price:150,g:150,other:2,share:15,guess:15},
-      {name:'Boneless Tikka Plate – Malai',price:170,g:150,other:22,share:15,guess:15},
-      {name:'Classic Rumali Roll',price:130,g:100,other:2,share:25,guess:25},
-      {name:'Malai Rumali Roll',price:150,g:100,other:18,share:20,guess:20},
-      {name:'Loaded Rumali Roll',price:170,g:100,other:34,share:15,guess:15},
-      {name:'Tandoori Chicken (thigh piece)',price:150,g:0,other:70,share:10,guess:10}
+      {name:'Boneless Tikka Plate – Plain',price:150,g:150,other:0,share:15,guess:15,cons:true,costAuto:true,cost:0},
+      {name:'Boneless Tikka Plate – Malai',price:170,g:150,other:20,share:15,guess:15,cons:true,costAuto:true,cost:0},
+      {name:'Classic Rumali Roll',price:130,g:100,other:0,share:25,guess:25,cons:true,costAuto:true,cost:0},
+      {name:'Malai Rumali Roll',price:150,g:100,other:16,share:20,guess:20,cons:true,costAuto:true,cost:0},
+      {name:'Loaded Rumali Roll',price:170,g:100,other:32,share:15,guess:15,cons:true,costAuto:true,cost:0},
+      {name:'Tandoori Chicken (thigh piece)',price:150,g:0,other:70,share:10,guess:10,cons:false,costAuto:true,cost:0}
     ],
     extras:[
       {name:'Extra dip / mayo cup',type:'addon',price:10,cost:3,pct:0},
-      {name:'Delivery-app commission',type:'disc',price:25,cost:0,pct:0},
       {name:'Offers & coupons',type:'disc',price:10,cost:0,pct:0}
     ],
     season:[105,105,100,95,90,90,90,90,95,100,110,110],
@@ -400,13 +429,13 @@ function defaults(){
   };
 }
 var S=defaults();
-var STORE='tikkaBeCalcV1';
+var STORE='tikkaBeCalcV2';
 function load(){
   try{
     var raw=localStorage.getItem(STORE);
     if(!raw)return;
     var o=JSON.parse(raw);
-    if(o&&o.v===1&&Array.isArray(o.products)&&Array.isArray(o.fixed)&&Array.isArray(o.extras)&&Array.isArray(o.season)){S=Object.assign(defaults(),o);}
+    if(o&&o.v===2&&Array.isArray(o.consum)&&Array.isArray(o.products)&&Array.isArray(o.fixed)&&Array.isArray(o.extras)&&Array.isArray(o.season)){S=Object.assign(defaults(),o);}
   }catch(e){}
 }
 var saveT=null;
@@ -420,7 +449,14 @@ function save(){
    ========================================================= */
 function n0(x){x=parseFloat(x);return isFinite(x)?x:0}
 function nn(x){return Math.max(0,n0(x))}
-function productCost(p,perKg){return nn(p.g)/1000*perKg+nn(p.other)}
+function autoCost(p,perKg){return nn(p.g)/1000*perKg+nn(p.other)}
+function productCost(p,perKg){return p.costAuto===false?nn(p.cost):autoCost(p,perKg)}
+/* general consumption (tissue, cover, box...) per item sold */
+function consumPerItem(s){
+  var ipo=Math.max(0.01,nn(s.itemsPerOrder)||1),t=0;
+  s.consum.forEach(function(c){if(c.on){t+=c.basis==='order'?nn(c.amt)/ipo:nn(c.amt)}});
+  return t;
+}
 function allInPerKg(s){var b=Math.max(0.0001,nn(s.batchKg));return (nn(s.chKg)*b+nn(s.masala)+nn(s.proc))/b}
 
 /* mix-level numbers (independent of volume) */
@@ -444,7 +480,13 @@ function mixStats(s){
   var avgCost=baseC+addCost;
   var t=nn(s.tax)/100;
   var netPrice=s.taxIncl?avgPrice/(1+t):avgPrice;
-  return {perKg:perKg,tot:tot,w:w,baseP:baseP,baseC:baseC,avgG:avgG,addInc:addInc,addCost:addCost,disc:disc,avgPrice:avgPrice,avgCost:avgCost,netPrice:netPrice,taxFactor:s.taxIncl?1/(1+t):1};
+  var cpi=consumPerItem(s),consum=0;
+  s.products.forEach(function(p,i){if(p.cons)consum+=w[i]*cpi});
+  var oShare=Math.min(100,nn(s.onlineShare))/100,oComm=nn(s.onlineComm)/100;
+  var perOnline=s.onlineBasis==='margin'?oComm*Math.max(0,netPrice-avgCost-consum):oComm*netPrice;
+  var platform=oShare*perOnline;
+  return {perKg:perKg,tot:tot,w:w,baseP:baseP,baseC:baseC,avgG:avgG,addInc:addInc,addCost:addCost,disc:disc,avgPrice:avgPrice,avgCost:avgCost,netPrice:netPrice,taxFactor:s.taxIncl?1/(1+t):1,
+    cpi:cpi,consum:consum,oShare:oShare,perOnline:perOnline,platform:platform};
 }
 function fundingOf(s){return nn(s.setup)+nn(s.deposit)+nn(s.reserve)}
 
@@ -465,10 +507,11 @@ function calc(s,opt){
   });
   var fixedTotal=fixedRent+otherSum;
   var rentPerUnit=pctRent*m.netPrice;
-  var keep=m.netPrice-m.avgCost-rentPerUnit;
+  var keep=m.netPrice-m.avgCost-m.consum-m.platform-rentPerUnit;
   var mu=units*days;
   var sales=mu*m.netPrice,cogs=mu*m.avgCost,rentPctAmt=mu*rentPerUnit;
-  var moneyLeft=sales-cogs-rentPctAmt;
+  var consumAmt=mu*m.consum,platformAmt=mu*m.platform;
+  var moneyLeft=sales-cogs-consumAmt-platformAmt-rentPctAmt;
   var profit=moneyLeft-fixedTotal;
   var be=keep>0?Math.ceil(fixedTotal/(keep*days)-1e-9):Infinity;
   if(be<0)be=0;
@@ -476,7 +519,7 @@ function calc(s,opt){
   var payback=profit>0?funding/profit:Infinity;
   if(funding<=0)payback=0;
   return {m:m,units:units,days:days,fixedRent:fixedRent,pctRent:pctRent,others:others,owner:owner,otherSum:otherSum,fixedTotal:fixedTotal,
-    rentPerUnit:rentPerUnit,keep:keep,mu:mu,sales:sales,cogs:cogs,rentPctAmt:rentPctAmt,moneyLeft:moneyLeft,profit:profit,cash:profit+owner,
+    rentPerUnit:rentPerUnit,keep:keep,mu:mu,sales:sales,cogs:cogs,consumAmt:consumAmt,platformAmt:platformAmt,rentPctAmt:rentPctAmt,moneyLeft:moneyLeft,profit:profit,cash:profit+owner,
     be:be,beExact:keep>0?fixedTotal/(keep*days):Infinity,funding:funding,payback:payback};
 }
 
@@ -540,19 +583,32 @@ function buildRentChips(){
   };
 }
 function buildMix(){
-  var h='<thead><tr><th>Product</th><th>Price ₹<br>(incl. GST)</th><th>Chicken g<br>(raw)</th><th>Other cost ₹</th><th>Cost ₹</th><th>Share %</th><th>Orders / day</th><th>I keep ₹<br>(after GST)</th><th>Margin</th><th></th></tr></thead><tbody>';
+  var h='<thead><tr><th>Product</th><th>Price ₹<br>(incl. GST)</th><th>Chicken g<br>(raw, for kg plan)</th><th>Other ingredients ₹</th><th>Cost per item ₹<br>(edit freely)</th><th>+ packaging<br>&amp; consumables</th><th>Share %</th><th>Orders / day</th><th>I keep ₹<br>(after GST &amp; packaging)</th><th>Margin</th><th></th></tr></thead><tbody>';
   S.products.forEach(function(p,i){
     h+='<tr data-i="'+i+'"><td><input class="inp txt" type="text" data-f="name" value="'+esc(p.name)+'" aria-label="Product name"></td>'+
     '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="price" value="'+nn(p.price)+'" aria-label="Price of '+esc(p.name)+'"></td>'+
     '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="g" value="'+nn(p.g)+'" aria-label="Grams of chicken in '+esc(p.name)+'"></td>'+
-    '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="other" value="'+nn(p.other)+'" aria-label="Other cost of '+esc(p.name)+'"></td>'+
-    '<td data-o="cost"></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="other" value="'+nn(p.other)+'" aria-label="Other ingredient cost of '+esc(p.name)+'"></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" step="0.5" data-f="cost" value="" aria-label="Cost per item of '+esc(p.name)+'"> <button class="chip" type="button" data-f="auto" aria-label="Calculate cost of '+esc(p.name)+' automatically from chicken and ingredients" title="Go back to automatic cost">auto</button></td>'+
+    '<td style="text-align:center"><input type="checkbox" data-f="cons" '+(p.cons?'checked':'')+' aria-label="Add packaging and consumables to '+esc(p.name)+'" style="width:18px;height:18px;accent-color:#C8264F"></td>'+
     '<td><input class="inp" type="number" inputmode="decimal" min="0" max="100" data-f="share" value="'+nn(p.share)+'" aria-label="Share of sales for '+esc(p.name)+'"></td>'+
     '<td data-o="units"></td><td data-o="keep"></td><td data-o="margin"></td>'+
     '<td><button class="x" type="button" data-f="del" aria-label="Delete '+esc(p.name)+'">×</button></td></tr>';
   });
-  h+='<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td data-o="totshare"></td><td data-o="totunits"></td><td></td><td></td><td></td></tr></tbody>';
+  h+='<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td></td><td data-o="totshare"></td><td data-o="totunits"></td><td></td><td></td><td></td></tr></tbody>';
   $('mixTable').innerHTML=h;
+}
+function buildCons(){
+  var h='<thead><tr><th>Cost</th><th>₹</th><th>Charged</th><th>On</th><th></th></tr></thead><tbody>';
+  S.consum.forEach(function(c,i){
+    h+='<tr data-i="'+i+'"><td><input class="inp txt" type="text" data-f="name" value="'+esc(c.name)+'" aria-label="Consumable name">'+(c.est?' <span class="est">est.</span>':'')+'</td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" step="0.1" data-f="amt" value="'+nn(c.amt)+'" aria-label="Cost of '+esc(c.name)+'"></td>'+
+    '<td><select class="inp" data-f="basis" aria-label="Charged per order or per item for '+esc(c.name)+'"><option value="item"'+(c.basis==='item'?' selected':'')+'>Per item sold</option><option value="order"'+(c.basis==='order'?' selected':'')+'>Per order</option></select></td>'+
+    '<td style="text-align:center"><input type="checkbox" data-f="on" '+(c.on?'checked':'')+' aria-label="Include '+esc(c.name)+'" style="width:18px;height:18px;accent-color:#C8264F"></td>'+
+    '<td><button class="x" type="button" data-f="del" aria-label="Delete '+esc(c.name)+'">×</button></td></tr>';
+  });
+  h+='</tbody>';
+  $('consTable').innerHTML=h;
 }
 function buildExtras(){
   var h='<thead><tr><th>Name</th><th>Type</th><th>Price ₹ (add-on)<br>or % off (discount)</th><th>Cost ₹<br>(add-on)</th><th>% of orders</th><th></th></tr></thead><tbody>';
@@ -574,6 +630,7 @@ function syncInputs(){
   setNum($('rentFixed'),S.rentFixed);setNum($('rentPct'),S.rentPct);
   setNum($('setup'),S.setup);setNum($('deposit'),S.deposit);setNum($('reserve'),S.reserve);
   setNum($('tax'),S.tax);$('taxIncl').checked=!!S.taxIncl;
+  setNum($('onlineShare'),S.onlineShare);setNum($('onlineComm'),S.onlineComm);setNum($('ipo'),S.itemsPerOrder);
   setNum($('chKg'),S.chKg);setNum($('batchKg'),S.batchKg);setNum($('masala'),S.masala);setNum($('proc'),S.proc);setNum($('waste'),S.waste);
   document.querySelectorAll('[data-rm]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.rm===S.rentMode))});
   $('rentFixedField').hidden=S.rentMode==='pct';
@@ -595,6 +652,7 @@ function update(){
   setNum($('kg'),Math.round(kg*100)/100);
   $('kgHint').textContent=m.avgG>0?('Average '+num(m.avgG,0)+' g of boneless chicken per order at your mix. Tandoori uses none, so it does not count here.'):'Set grams of chicken in Sales mix settings to use this.';
   renderVerdict(C);
+  renderExtraBits(C);
   renderMixOut(C);
   renderView(C);
   renderLine(C);
@@ -604,6 +662,18 @@ function update(){
   save();
 }
 
+function renderExtraBits(C){
+  var m=C.m;
+  $('onlineHint').innerHTML='Each online order costs you <b>'+inr(m.perOnline)+'</b> in commission. Averaged over all orders that is <b>'+inr(m.platform)+'</b>, or <b>'+inr(C.platformAmt)+'</b> a month. '+
+    (S.onlineBasis==='price'?'Apps normally charge on the selling price (reported 16–30%).':'Charged only on price − food cost − packaging, as you described.');
+  document.querySelectorAll('[data-ob]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.ob===S.onlineBasis))});
+  var annual=C.sales*12;
+  var w=$('gstWarn');
+  if(nn(S.tax)===0&&annual>2000000){w.innerHTML='<span class="pill warn">Heads-up</span> At this volume your yearly sales are about <b>'+inr(annual)+'</b>. Sources say registration is needed above about ₹20 lakh (check with your accountant), after which GST (about 5%) applies. Set the % above to see the effect.';}
+  else if(nn(S.tax)===0){w.textContent='Yearly sales at this volume: about '+inr(annual)+'.';}
+  else w.textContent='GST is being deducted from your sales.';
+  $('consNote').innerHTML='Adds <b>'+inr(m.cpi)+'</b> to each item that has “+ packaging” ticked (average <b>'+inr(m.consum)+'</b> per item across the mix, <b>'+inr(C.consumAmt)+'</b> a month).';
+}
 function renderKpis(C){
   var u=S.unitName;
   var be=C.be;
@@ -628,7 +698,7 @@ function renderVerdict(C){
   var withoutRent=C.profit+C.fixedRent+C.rentPctAmt;
   if(C.keep<=0){
     el.className='card verdict bad';
-    h='<b>Every '+u+' loses money before fixed costs.</b> After GST you receive '+inr(C.m.netPrice)+' per '+u+' but cost and rent take '+inr(C.m.avgCost+C.rentPerUnit)+'. Raise prices or cut food cost first; volume cannot fix this.';
+    h='<b>Every '+u+' loses money before fixed costs.</b> After GST you receive '+inr(C.m.netPrice)+' per '+u+' but food cost, packaging, platform fees and rent take '+inr(C.m.avgCost+C.m.consum+C.m.platform+C.rentPerUnit)+'. Raise prices or cut food cost first; volume cannot fix this.';
   }else if(C.profit<0){
     el.className='card verdict bad';
     var need=Math.max(0,C.be-C.units);
@@ -653,7 +723,9 @@ function renderVerdict(C){
 function colorFor(i){var p=['#5B7DB1','#6C8EBF','#7A9CC6','#8AAAD0','#9BB8DA','#A9C2E0','#B7CCE6','#C5D6EC'];return p[i%p.length]}
 function steps(C){
   /* ordered list of costs for funnel/bars */
-  var st=[{name:'Cost of goods',amt:C.cogs,color:'#F2994A'}];
+  var st=[{name:'Food cost (incl. wastage)',amt:C.cogs,color:'#F2994A'}];
+  if(C.consumAmt>0)st.push({name:'Packaging & consumables',amt:C.consumAmt,color:'#E0B03C'});
+  if(C.platformAmt>0)st.push({name:'Platform commission (online)',amt:C.platformAmt,color:'#2A9D8F'});
   if(C.rentPctAmt>0)st.push({name:'Rent ('+num(C.pctRent*100,1)+'% of sales)',amt:C.rentPctAmt,color:'#A66BBE'});
   if(C.fixedRent>0)st.push({name:'Rent (fixed)',amt:C.fixedRent,color:'#5B7DB1'});
   C.others.forEach(function(o,i){st.push({name:o.name,amt:o.amt,color:colorFor(i+1)})});
@@ -671,7 +743,7 @@ function renderView(C){
 }
 
 function renderFlow(C){
-  var S0=C.sales,Cg=C.cogs,R=C.rentPctAmt;
+  var S0=C.sales,Cg=C.cogs,Cs=C.consumAmt,Pf=C.platformAmt,R=C.rentPctAmt,V=Cg+Cs+Pf+R;
   var items=[];
   if(C.fixedRent>0)items.push({name:'Rent (fixed)',amt:C.fixedRent});
   C.others.forEach(function(o){items.push({name:o.name,amt:o.amt})});
@@ -679,12 +751,14 @@ function renderFlow(C){
   var nodes=[],links=[];
   function N(id,col,label,value,color){nodes.push({id:id,col:col,label:label,value:value,color:color});}
   function L(s,t,v,color){if(v>0.005)links.push({s:s,t:t,v:v,color:color});}
-  var contribOk=S0>=Cg+R;
-  var left=contribOk?S0-Cg-R:0;
+  var contribOk=S0>=V;
+  var left=contribOk?S0-V:0;
   var short=0,profit=0;
   if(contribOk){if(left>=F)profit=left-F;else short=F-left;}else{short=F;}
   N('sales',0,'Sales',S0,'#2B2118');
-  N('cogs',1,'Cost of goods',Cg,'#F2994A');
+  N('cogs',1,'Food cost',Cg,'#F2994A');
+  if(Cs>0)N('cons',1,'Packaging & consumables',Cs,'#E0B03C');
+  if(Pf>0)N('plat',1,'Platform commission',Pf,'#2A9D8F');
   if(R>0)N('rent',1,'Rent ('+num(C.pctRent*100,1)+'% of sales)',R,'#A66BBE');
   if(left>0)N('left',1,'Money left',left,'#3E9B6B');
   if(short>0)N('short',1,'Shortfall you must fund',short,'#7A1212');
@@ -692,16 +766,15 @@ function renderFlow(C){
   if(profit>0)N('profit',2,'Profit',profit,'#17803D');
   items.forEach(function(it,i){N('f'+i,3,it.name,it.amt,colorFor(i))});
   if(contribOk){
-    L('sales','cogs',Cg,'#F2994A');L('sales','rent',R,'#A66BBE');L('sales','left',left,'#3E9B6B');
+    L('sales','cogs',Cg,'#F2994A');L('sales','cons',Cs,'#E0B03C');L('sales','plat',Pf,'#2A9D8F');L('sales','rent',R,'#A66BBE');L('sales','left',left,'#3E9B6B');
     if(left>=F){L('left','fixed',F,'#5B7DB1');L('left','profit',profit,'#17803D');}
     else{L('left','fixed',left,'#5B7DB1');L('short','fixed',short,'#7A1212');}
   }else{
-    var tot=Cg+R;
-    L('sales','cogs',S0*Cg/tot,'#F2994A');L('sales','rent',S0*R/tot,'#A66BBE');
+    L('sales','cogs',S0*Cg/V,'#F2994A');L('sales','cons',S0*Cs/V,'#E0B03C');L('sales','plat',S0*Pf/V,'#2A9D8F');L('sales','rent',S0*R/V,'#A66BBE');
     L('short','fixed',short,'#7A1212');
   }
   items.forEach(function(it,i){L('fixed','f'+i,it.amt,colorFor(i))});
-  $('viewFlow').innerHTML=sankey(nodes,links,S0,contribOk?'':'Each order costs more than it brings in before fixed costs, so Cost of goods/rent are only partly covered by sales.');
+  $('viewFlow').innerHTML=sankey(nodes,links,S0,contribOk?'':'Each order costs more than it brings in before fixed costs, so food, packaging, commission and rent are only partly covered by sales.');
 }
 
 function sankey(nodes,links,sales,warn){
@@ -950,11 +1023,14 @@ function renderMixOut(C){
   var totUnits=0;
   rows.forEach(function(tr){
     var i=+tr.dataset.i,p=S.products[i];if(!p)return;
-    var cost=productCost(p,m.perKg)*(1+nn(S.waste)/100);
+    var base=productCost(p,m.perKg);
+    var cost=base*(1+nn(S.waste)/100)+(p.cons?m.cpi:0);
     var net=nn(p.price)*m.taxFactor;
     var keep=net-cost;
     var u=C.units*m.w[i];totUnits+=u;
-    tr.querySelector('[data-o=cost]').textContent=inr(cost);
+    var ci=tr.querySelector('[data-f=cost]');
+    if(document.activeElement!==ci)ci.value=String(Math.round(base*100)/100);
+    tr.querySelector('[data-f=auto]').hidden=p.costAuto!==false;
     tr.querySelector('[data-o=units]').textContent=num(u,1);
     var k=tr.querySelector('[data-o=keep]');k.textContent=inr(keep);k.className=cls(keep);
     var mg=tr.querySelector('[data-o=margin]');mg.textContent=net>0?pct(keep/net,0):'–';mg.className=cls(keep);
@@ -968,8 +1044,10 @@ function renderMixOut(C){
     stat('Average price after GST',inr(m.netPrice))+
     stat('Average cost (incl. wastage)',inr(m.avgCost))+
     stat('Margin after GST',m.netPrice>0?pct((m.netPrice-m.avgCost)/m.netPrice,1):'–')+
-    stat('I keep per order (before rent %)',inr(m.netPrice-m.avgCost))+
-    stat('I keep per order (after rent)',inr(C.keep))+
+    stat('Packaging & consumables / item',inr(m.consum))+
+    stat('Platform commission / item (avg)',inr(m.platform))+
+    stat('I keep per item (before rent %)',inr(m.netPrice-m.avgCost-m.consum-m.platform))+
+    stat('I keep per item (after rent)',inr(C.keep))+
     stat('Average chicken per order',num(m.avgG,0)+' g')+
     stat('Chicken at current volume',num(C.units*m.avgG/1000,1)+' kg / day');
 }
@@ -986,13 +1064,15 @@ function bindNum(id,key,min,max,after){
 }
 function init(){
   load();
-  buildFixed();buildSeason();buildRentChips();buildMix();buildExtras();syncInputs();
+  buildFixed();buildSeason();buildRentChips();buildMix();buildCons();buildExtras();syncInputs();
   bindNum('units','units',0,undefined,function(){$('unitsSlider').value=String(S.units);ensureSliderMax()});
   bindNum('days','days',1,31);
   bindNum('plan','plan',0,undefined,function(){ensureSliderMax()});
   bindNum('rentFixed','rentFixed',0);bindNum('rentPct','rentPct',0,100);
   bindNum('setup','setup',0);bindNum('deposit','deposit',0);bindNum('reserve','reserve',0);
   bindNum('tax','tax',0,100);
+  bindNum('onlineShare','onlineShare',0,100);bindNum('onlineComm','onlineComm',0,100);bindNum('ipo','itemsPerOrder',1);
+  document.querySelectorAll('[data-ob]').forEach(function(b){b.addEventListener('click',function(){S.onlineBasis=b.dataset.ob;update()})});
   bindNum('chKg','chKg',0);bindNum('batchKg','batchKg',0.1);bindNum('masala','masala',0);bindNum('proc','proc',0);bindNum('waste','waste',0,100);
   $('taxIncl').addEventListener('change',function(){S.taxIncl=this.checked;update()});
   $('unitsSlider').addEventListener('input',function(){S.units=n0(this.value);setNum($('units'),S.units);update()});
@@ -1030,15 +1110,20 @@ function init(){
   /* mix table */
   $('mixTable').addEventListener('input',function(e){
     var tr=e.target.closest('tr[data-i]');if(!tr)return;var p=S.products[+tr.dataset.i];if(!p)return;var f=e.target.dataset.f;
-    if(f==='name')p.name=e.target.value;else if(f)p[f]=nn(e.target.value);
+    if(f==='name')p.name=e.target.value;
+    else if(f==='cost'){p.cost=nn(e.target.value);p.costAuto=false;}
+    else if(f==='cons')p.cons=e.target.checked;
+    else if(f)p[f]=nn(e.target.value);
     update();
   });
   $('mixTable').addEventListener('click',function(e){
+    var ab=e.target.closest('[data-f=auto]');
+    if(ab){var pp=S.products[+ab.closest('tr').dataset.i];if(pp){pp.costAuto=true;update();}return;}
     var b=e.target.closest('[data-f=del]');if(!b)return;
     if(S.products.length<=1){toast('Keep at least one product');return}
     S.products.splice(+b.closest('tr').dataset.i,1);buildMix();update();
   });
-  $('addProduct').addEventListener('click',function(){S.products.push({name:'New product',price:100,g:100,other:10,share:0,guess:0});buildMix();update();});
+  $('addProduct').addEventListener('click',function(){S.products.push({name:'New product',price:100,g:100,other:10,share:0,guess:0,cons:true,costAuto:true,cost:0});buildMix();update();});
   $('presets').addEventListener('click',function(e){
     var b=e.target.closest('[data-preset]');if(!b)return;applyPreset(b.dataset.preset);
   });
@@ -1050,6 +1135,15 @@ function init(){
   $('extraTable').addEventListener('click',function(e){
     var b=e.target.closest('[data-f=del]');if(!b)return;S.extras.splice(+b.closest('tr').dataset.i,1);buildExtras();update();
   });
+  $('consTable').addEventListener('input',function(e){
+    var tr=e.target.closest('tr[data-i]');if(!tr)return;var c=S.consum[+tr.dataset.i];if(!c)return;var f=e.target.dataset.f;
+    if(f==='name')c.name=e.target.value;else if(f==='basis')c.basis=e.target.value;else if(f==='amt')c.amt=nn(e.target.value);else if(f==='on')c.on=e.target.checked;
+    update();
+  });
+  $('consTable').addEventListener('click',function(e){
+    var b=e.target.closest('[data-f=del]');if(!b)return;S.consum.splice(+b.closest('tr').dataset.i,1);buildCons();update();
+  });
+  $('addCons').addEventListener('click',function(){S.consum.push({name:'New cost',amt:1,basis:'order',on:true});buildCons();update();});
   $('addExtra').addEventListener('click',function(){S.extras.push({name:'New extra',type:'addon',price:10,cost:3,pct:0});buildExtras();update();});
 
   /* tabs */
@@ -1069,7 +1163,7 @@ function init(){
   /* buttons */
   $('btnCopy').addEventListener('click',copySummary);
   $('btnReset').addEventListener('click',function(){
-    S=defaults();buildFixed();buildSeason();buildMix();buildExtras();syncInputs();update();toast('Reset to my plan');
+    S=defaults();buildFixed();buildSeason();buildMix();buildCons();buildExtras();syncInputs();update();toast('Reset to my plan');
   });
 
   /* topbar height -> css var */
@@ -1101,10 +1195,10 @@ function applyPreset(kind){
 function copySummary(){
   var C=calc(S),u=S.unitName,pb=paybackText(C.payback);
   var lines=[
-    'TIKKA PROFIT & BREAK-EVEN SUMMARY',
+    'KABABI RELAUNCH COSTING PLAN – SUMMARY',
     'Volume: '+num(C.units,1)+' '+u+'s/day × '+C.days+' days ('+num(C.units*C.m.avgG/1000,1)+' kg boneless chicken/day)',
     'Average price (after GST): '+inr(C.m.netPrice)+' · average cost: '+inr(C.m.avgCost)+' · I keep per '+u+': '+inr(C.keep),
-    'Monthly sales: '+inr(C.sales)+' · cost of goods: '+inr(C.cogs)+(C.rentPctAmt>0?' · rent % of sales: '+inr(C.rentPctAmt):''),
+    'Monthly sales: '+inr(C.sales)+' · food cost: '+inr(C.cogs)+' · packaging & consumables: '+inr(C.consumAmt)+' · platform commission ('+num(S.onlineShare,0)+'% online × '+num(S.onlineComm,0)+'%): '+inr(C.platformAmt)+(C.rentPctAmt>0?' · rent % of sales: '+inr(C.rentPctAmt):''),
     'Fixed costs: '+inr(C.fixedTotal),
     'Break-even: '+(isFinite(C.be)?num(C.be,0)+' '+u+'s/day':'never'),
     'Profit / loss per month: '+inr(C.profit),

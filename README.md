@@ -1,4 +1,4 @@
-# Tikka Profit & Break-even Calculator
+# Kababi relaunch costing plan
 Single-file website (`index.html`, no build step, no backend) for planning a tikka food business: break-even, monthly profit, cash in hand and funding payback.
 Open `index.html` in any browser, or publish it free with GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
 Edit the yellow boxes; price and cost come only from the **Sales mix settings** tab. Your edits are saved in your own browser (localStorage) and never leave it.
