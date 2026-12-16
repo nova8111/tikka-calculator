@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tikka Profit &amp; Break-even Calculator</title>
+<meta name="description" content="Private profit, break-even and payback calculator for a tikka food business.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF8EF; --card:#FFFFFF; --ink:#2B2118; --muted:#665850; --line:#EADFD2;
+  --accent:#E8456B; --accent-ink:#C8264F; --accent-soft:#FDE7EC;
+  --good:#17803D; --good-soft:#E3F4E8; --bad:#C62828; --bad-soft:#FBE4E4;
+  --in-bg:#FFF1A8; --in-line:#E3C84A; --in-ink:#1D4ED8;
+  --shadow:0 2px 6px rgba(70,40,20,.06),0 10px 30px rgba(70,40,20,.07);
+  --r:18px; --topbar-h:150px;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--topbar-h) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0;line-height:1.2}
+button{font-family:inherit}
+:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px;border-radius:6px}
+.neg{color:var(--bad)} .pos{color:var(--good)}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,248,239,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px 12px}
+.topbar-in{max-width:1280px;margin:0 auto}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.brand small{font-weight:500;color:var(--muted);font-size:12px;display:block;margin-top:-2px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent-ink);border-color:var(--accent-ink);color:#fff}
+.btn.primary:hover{background:#A91F41}
+.btn.small{padding:4px 10px;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);border-top:4px solid var(--accent);min-width:0}
+.kpi .l{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:30px;font-weight:800;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.k-pos{border-top-color:var(--good)} .kpi.k-neg{border-top-color:var(--bad)}
+.tabs{max-width:1280px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px}
+.tab{border:0;background:transparent;font-weight:800;font-size:15px;padding:10px 18px;border-radius:12px 12px 0 0;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--accent-ink);border-bottom-color:var(--accent)}
+main{max-width:1280px;margin:0 auto;padding:12px 16px 40px}
+.layout{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:start}
+.layout>*{min-width:0}
+.inputs{position:sticky;top:calc(var(--topbar-h) + 10px);max-height:calc(100vh - var(--topbar-h) - 24px);overflow-y:auto;padding:2px 6px 8px 2px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:17px;font-weight:800;margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+.card h3{font-size:14px;font-weight:800;margin:14px 0 6px}
+.field{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:9px 0}
+.field label,.field .lab{font-weight:600;font-size:13.5px}
+.field .hint{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:-3px}
+.inp{width:118px;background:var(--in-bg);border:1.5px solid var(--in-line);color:var(--in-ink);font-weight:800;font-size:15px;font-family:var(--font);padding:7px 10px;border-radius:10px;text-align:right}
+.inp.wide{width:100%;text-align:left}
+.inp.txt{text-align:left;color:var(--in-ink)}
+.inp:focus{outline:3px solid #1D4ED8;outline-offset:1px;background:#FFF7C2}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.calc-box{width:118px;background:#F4EEE6;border:1.5px dashed #D2C4B3;color:var(--ink);font-weight:800;padding:7px 10px;border-radius:10px;text-align:right;font-size:15px}
+.slider{grid-column:1/-1;width:100%;accent-color:var(--accent-ink)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0 4px}
+.seg button{flex:1;border:0;background:#fff;padding:8px 6px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent-ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+.row{display:grid;grid-template-columns:22px 1fr 100px 26px;gap:6px;align-items:center;margin:6px 0}
+.row .inp{width:100%}
+.row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent-ink)}
+.row.off .inp{opacity:.5}
+.x{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;border-radius:6px;line-height:1}
+.x:hover{color:var(--bad);background:var(--bad-soft)}
+.est{font-size:10.5px;font-weight:800;color:#8A5A00;background:#FFE9B8;border-radius:6px;padding:1px 5px;margin-left:4px;white-space:nowrap}
+.total{display:flex;justify-content:space-between;font-weight:800;border-top:1.5px solid var(--line);padding-top:8px;margin-top:8px}
+.bigline{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+
+/* verdict */
+.verdict{border-left:6px solid var(--accent);font-size:16.5px;line-height:1.55}
+.verdict.good{border-left-color:var(--good);background:linear-gradient(90deg,var(--good-soft),#fff 30%)}
+.verdict.bad{border-left-color:var(--bad);background:linear-gradient(90deg,var(--bad-soft),#fff 30%)}
+.verdict b{font-weight:800}
+
+/* charts */
+.viewsw{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;margin:0 0 10px}
+.viewsw button{border:0;background:#fff;padding:6px 14px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.viewsw button[aria-pressed=true]{background:var(--accent-ink);color:#fff}
+.scrollx{overflow-x:auto}
+.scrollx>svg{display:block;min-width:760px;width:100%;height:auto}
+svg text{font-family:var(--font)}
+.chart svg{width:100%;height:auto;display:block}
+.fn-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr minmax(150px,230px);gap:10px;align-items:center;margin:3px 0}
+.fn-row .nm{font-weight:700;font-size:13px}
+.fn-row .am{font-size:12.5px;text-align:right}
+.fn-row svg{height:34px;width:100%}
+.fn-row.nc .nm{color:var(--bad)}
+.barrow{display:grid;grid-template-columns:minmax(120px,200px) 1fr 150px;gap:10px;align-items:center;margin:7px 0}
+.bartrack{background:#F4EEE6;border-radius:8px;height:20px;overflow:hidden}
+.barfill{height:100%;border-radius:8px}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}
+.note{font-size:12.5px;color:var(--muted)}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{background:#F7EFE5;text-align:right;padding:8px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{padding:8px 10px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.t tr.cur td{background:var(--accent-soft);font-weight:700}
+table.t tr.be td{background:#F4EEE6;font-style:italic}
+table.t td .in{width:100%}
+.tw{overflow-x:auto}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.warn{background:#FFE9B8;color:#8A5A00}
+
+/* mix table */
+.mixt td .inp{width:96px}
+.mixt td .inp.txt{width:100%;min-width:170px}
+.mixt td:first-child{min-width:190px}
+.mixgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.mixgrid.mg2{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:2px 24px}
+.mixt select.inp{min-width:112px}
+.stat{background:#FBF5EC;border-radius:14px;padding:10px 14px}
+.stat .l{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:22px;font-weight:800}
+.season{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.season label{font-size:11px;font-weight:700;color:var(--muted);display:block}
+.season .inp{width:100%;padding:5px 6px;font-size:13px}
+select.inp{width:100%;text-align:left}
+details.card summary{cursor:pointer;font-weight:800;font-size:15px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99}
+.toast.show{opacity:1}
+footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:var(--muted)}
+[hidden]{display:none!important}
+
+@media (max-width:960px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .inputs{position:static;max-height:none;overflow:visible}
+}
+@media (max-width:640px){
+  :root{--topbar-h:128px}
+  .topbar{padding:8px 10px 8px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:6px}
+  .kpi{padding:6px 10px;border-top-width:3px}
+  .kpi .l{font-size:10px} .kpi .v{font-size:19px} .kpi .s{display:none}
+  .brandrow{margin-bottom:6px;flex-wrap:nowrap} .brand small{display:none} .brand{font-size:14px;gap:7px}
+  .actions{gap:5px;flex-wrap:nowrap} .btn{padding:5px 9px;font-size:11.5px;white-space:nowrap}
+  main{padding:8px 10px 30px} .card{padding:14px}
+  .fn-row{grid-template-columns:1fr;gap:2px} .fn-row .am{text-align:left}
+  .barrow{grid-template-columns:1fr}
+  .tabs{padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <div class="brandrow">
+      <div class="brand"><span class="dot" aria-hidden="true"></span><div>Tikka Profit &amp; Break-even<small>Private planning tool · all amounts in ₹</small></div></div>
+      <div class="actions">
+        <button class="btn primary" id="btnCopy" type="button">Copy summary</button>
+        <button class="btn" id="btnReset" type="button">Reset to my plan</button>
+      </div>
+    </div>
+    <div class="kpis" aria-live="polite">
+      <div class="kpi" id="k1"><div class="l">Break-even</div><div class="v" id="kv1">–</div><div class="s" id="ks1"></div></div>
+      <div class="kpi" id="k2"><div class="l">Profit / loss per month</div><div class="v" id="kv2">–</div><div class="s" id="ks2"></div></div>
+      <div class="kpi" id="k3"><div class="l">Cash in my hand / month</div><div class="v" id="kv3">–</div><div class="s" id="ks3"></div></div>
+      <div class="kpi" id="k4"><div class="l">Funding back in</div><div class="v" id="kv4">–</div><div class="s" id="ks4"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" id="tabCalc" aria-selected="true" aria-controls="panelCalc" type="button">Calculator</button>
+  <button class="tab" role="tab" id="tabMix" aria-selected="false" aria-controls="panelMix" type="button">Sales mix settings</button>
+</div>
+
+<main>
+<!-- ================= CALCULATOR ================= -->
+<section id="panelCalc" role="tabpanel" aria-labelledby="tabCalc">
+ <div class="layout">
+  <aside class="inputs" aria-label="Your inputs">
+    <div class="card">
+      <h2>Volume</h2>
+      <p class="sub">How much you expect to sell on a normal day.</p>
+      <div class="field">
+        <label for="units">Orders per day</label>
+        <input class="inp" id="units" type="number" inputmode="decimal" min="0" step="1">
+        <input class="slider" id="unitsSlider" type="range" min="0" max="300" step="1" aria-label="Orders per day slider">
+      </div>
+      <div class="field">
+        <label for="kg">…or boneless chicken sold per day (kg)</label>
+        <input class="inp" id="kg" type="number" inputmode="decimal" min="0" step="0.5">
+        <div class="hint" id="kgHint"></div>
+      </div>
+      <div class="field">
+        <label for="days">Trading days per month</label>
+        <input class="inp" id="days" type="number" inputmode="numeric" min="1" max="31" step="1">
+      </div>
+      <div class="field">
+        <label for="plan">Plan: orders per day I am aiming for</label>
+        <input class="inp" id="plan" type="number" inputmode="decimal" min="0" step="1">
+        <div class="hint">Used to measure “hit versus plan” in the volume ladder.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Rent</h2>
+      <p class="sub">Includes electricity (as in your plan).</p>
+      <div class="seg" role="group" aria-label="Rent type">
+        <button type="button" data-rm="fixed" aria-pressed="true">Fixed ₹</button>
+        <button type="button" data-rm="pct" aria-pressed="false">% of sales</button>
+        <button type="button" data-rm="both" aria-pressed="false">Both</button>
+      </div>
+      <div class="field" id="rentFixedField">
+        <label for="rentFixed">Rent per month (₹)</label>
+        <input class="inp" id="rentFixed" type="number" inputmode="decimal" min="0" step="500">
+      </div>
+      <div class="field" id="rentPctField">
+        <label for="rentPct">Rent as % of sales</label>
+        <input class="inp" id="rentPct" type="number" inputmode="decimal" min="0" max="100" step="0.5">
+      </div>
+      <div class="chips" aria-label="Quick rent options" id="rentChips"></div>
+    </div>
+
+    <div class="card">
+      <h2>Fixed monthly costs</h2>
+      <p class="sub">Tick to include. Rename or change anything. <span class="est">est.</span> = my estimate, replace with a real quote.</p>
+      <div id="fixedList"></div>
+      <button class="btn small" id="addFixed" type="button">+ Add a cost</button>
+      <div class="total"><span>Fixed costs total (with rent)</span><span id="fixedTotal">–</span></div>
+    </div>
+
+    <div class="card">
+      <h2>My money in the business</h2>
+      <p class="sub">What you put in up front.</p>
+      <div class="field"><label for="setup">Set-up: equipment, fit-out <span class="est">est.</span></label><input class="inp" id="setup" type="number" inputmode="decimal" min="0" step="1000"></div>
+      <div class="field"><label for="deposit">Refundable deposit <span class="est">est.</span></label><input class="inp" id="deposit" type="number" inputmode="decimal" min="0" step="1000"></div>
+      <div class="field"><label for="reserve">Cash reserve <span class="est">est.</span></label><input class="inp" id="reserve" type="number" inputmode="decimal" min="0" step="1000"></div>
+      <div class="field"><span class="lab">Total funding</span><span class="calc-box" id="funding">–</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Tax</h2>
+      <div class="field"><label for="tax">GST on sales (%) <span class="est">est.</span></label><input class="inp" id="tax" type="number" inputmode="decimal" min="0" max="100" step="0.5"></div>
+      <div class="field"><label for="taxIncl">Menu prices already include GST</label><input id="taxIncl" type="checkbox" style="width:20px;height:20px;accent-color:#C8264F"></div>
+    </div>
+
+    <details class="card">
+      <summary>Seasonality (year view)</summary>
+      <p class="sub" style="margin-top:8px">Volume in each month as % of your normal day. <span class="est">est.</span> pattern is a guess; use it for ramp-up months too.</p>
+      <div class="field"><label for="startMonth">Year view starts in</label><select class="inp" id="startMonth"></select></div>
+      <div class="season" id="seasonGrid"></div>
+    </details>
+  </aside>
+
+  <div class="results">
+    <div class="card verdict" id="verdict" aria-live="polite"></div>
+
+    <div class="card">
+      <h2>Where each month's money goes</h2>
+      <p class="sub">Every block shows rupees and % of sales (sales are after GST).</p>
+      <div class="viewsw" role="group" aria-label="Chart view">
+        <button type="button" data-view="flow" aria-pressed="true">Flow chart</button>
+        <button type="button" data-view="funnel" aria-pressed="false">Funnel</button>
+        <button type="button" data-view="bars" aria-pressed="false">Bars</button>
+      </div>
+      <div id="viewFlow" class="scrollx"></div>
+      <div id="viewFunnel" hidden></div>
+      <div id="viewBars" hidden></div>
+      <div class="legend" id="viewNote"></div>
+    </div>
+
+    <div class="card chart">
+      <h2>Profit at every volume</h2>
+      <p class="sub">Monthly profit as orders per day change. Where the line crosses zero is your break-even.</p>
+      <div id="lineChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>Rent options at your current volume</h2>
+      <p class="sub">Same business, different rent deals.</p>
+      <div class="tw"><table class="t" id="rentTable"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Volume ladder</h2>
+      <p class="sub">What happens at lower and higher volumes.</p>
+      <div class="tw"><table class="t" id="ladder"></table></div>
+    </div>
+
+    <div class="card chart">
+      <h2>Year view with seasons</h2>
+      <p class="sub">Monthly profit (bars) and running total against your funding.</p>
+      <div id="yearChart"></div>
+      <div id="yearNote" class="note" style="margin-top:8px"></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= SALES MIX ================= -->
+<section id="panelMix" role="tabpanel" aria-labelledby="tabMix" hidden>
+  <div class="card">
+    <h2>Sales mix &amp; product economics</h2>
+    <p class="sub">Price and cost come only from here. The calculator uses the average of this table.</p>
+    <div class="chips" id="presets">
+      <button class="chip" type="button" data-preset="guess">My guess</button>
+      <button class="chip" type="button" data-preset="cheap">More of the cheap items</button>
+      <button class="chip" type="button" data-preset="premium">More of the premium items</button>
+      <button class="chip" type="button" data-preset="scale">Scale shares to 100%</button>
+      <button class="chip" type="button" id="addProduct">+ Add a product</button>
+    </div>
+    <div class="tw"><table class="t mixt" id="mixTable"></table></div>
+    <div class="note" id="mixWarn" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Cost of chicken</h2>
+    <p class="sub">Your batch maths. Cost per product = grams of chicken × cost per kg + other ingredients &amp; packaging.</p>
+    <div class="mixgrid mg2">
+      <div class="field"><label for="chKg">Chicken (₹ per kg)</label><input class="inp" id="chKg" type="number" inputmode="decimal" min="0" step="5"></div>
+      <div class="field"><label for="batchKg">Batch size (kg)</label><input class="inp" id="batchKg" type="number" inputmode="decimal" min="0.1" step="0.5"></div>
+      <div class="field"><label for="masala">Masala per batch (₹)</label><input class="inp" id="masala" type="number" inputmode="decimal" min="0" step="50"></div>
+      <div class="field"><label for="proc">Coal, gas, rumali &amp; consumables per batch (₹)</label><input class="inp" id="proc" type="number" inputmode="decimal" min="0" step="50"></div>
+      <div class="field"><span class="lab">All-in cost per kg of raw chicken</span><span class="calc-box" id="allin">–</span></div>
+      <div class="field"><label for="waste">Wastage &amp; spoilage (% of food cost) <span class="est">est.</span></label><input class="inp" id="waste" type="number" inputmode="decimal" min="0" max="100" step="0.5"></div>
+    </div>
+    <p class="note">Grams are raw chicken per serving including shrinkage. Tandoori thigh is bone-in: 0 g here, its ₹ cost sits in “Other cost”.</p>
+  </div>
+
+  <div class="card">
+    <h2>Extras: add-ons &amp; discounts</h2>
+    <p class="sub">Add-on: extra income per order (e.g. a dip). Discount: money given away or paid out (e.g. delivery-app commission, offers). Leave at 0% if not used.</p>
+    <div class="tw"><table class="t mixt" id="extraTable"></table></div>
+    <button class="btn small" id="addExtra" type="button" style="margin-top:10px">+ Add an extra</button>
+  </div>
+
+  <div class="card">
+    <h2>What the mix gives you (drives the calculator)</h2>
+    <div class="mixgrid" id="mixStats"></div>
+  </div>
+</section>
+</main>
+
+<footer>These are modelled numbers from your inputs, not a forecast. Estimates marked “est.” are placeholders until you replace them with real quotes or measurements. Your edits are saved only in this browser.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   DEFAULTS  ("my plan")
+   ========================================================= */
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function defaults(){
+  return {
+    v:1,
+    unitName:'order',
+    units:95, days:28, plan:95,
+    rentMode:'fixed', rentFixed:15000, rentPct:8,
+    fixed:[
+      {id:1,name:'Staff salaries',amt:75000,on:true},
+      {id:2,name:'Owner’s salary (paid to me)',amt:0,on:true,owner:true},
+      {id:3,name:'Accountant, GST filing & licences',amt:2000,on:true,est:true},
+      {id:4,name:'Marketing & promotions',amt:3000,on:true,est:true},
+      {id:5,name:'Repairs & maintenance',amt:1500,on:true,est:true},
+      {id:6,name:'Internet, phone & POS software',amt:1000,on:true,est:true},
+      {id:7,name:'Insurance',amt:600,on:false,est:true},
+      {id:8,name:'Loan interest (if any)',amt:0,on:false,est:true}
+    ],
+    nextId:20,
+    setup:200000, deposit:45000, reserve:100000,
+    tax:5, taxIncl:true,
+    chKg:250, batchKg:10, masala:1500, proc:1000, waste:5,
+    products:[
+      {name:'Boneless Tikka Plate – Plain',price:150,g:150,other:2,share:15,guess:15},
+      {name:'Boneless Tikka Plate – Malai',price:170,g:150,other:22,share:15,guess:15},
+      {name:'Classic Rumali Roll',price:130,g:100,other:2,share:25,guess:25},
+      {name:'Malai Rumali Roll',price:150,g:100,other:18,share:20,guess:20},
+      {name:'Loaded Rumali Roll',price:170,g:100,other:34,share:15,guess:15},
+      {name:'Tandoori Chicken (thigh piece)',price:150,g:0,other:70,share:10,guess:10}
+    ],
+    extras:[
+      {name:'Extra dip / mayo cup',type:'addon',price:10,cost:3,pct:0},
+      {name:'Delivery-app commission',type:'disc',price:25,cost:0,pct:0},
+      {name:'Offers & coupons',type:'disc',price:10,cost:0,pct:0}
+    ],
+    season:[105,105,100,95,90,90,90,90,95,100,110,110],
+    startMonth:0
+  };
+}
+var S=defaults();
+var STORE='tikkaBeCalcV1';
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE);
+    if(!raw)return;
+    var o=JSON.parse(raw);
+    if(o&&o.v===1&&Array.isArray(o.products)&&Array.isArray(o.fixed)&&Array.isArray(o.extras)&&Array.isArray(o.season)){S=Object.assign(defaults(),o);}
+  }catch(e){}
+}
+var saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}},200);
+}
+
+/* =========================================================
+   MATHS
+   ========================================================= */
+function n0(x){x=parseFloat(x);return isFinite(x)?x:0}
+function nn(x){return Math.max(0,n0(x))}
+function productCost(p,perKg){return nn(p.g)/1000*perKg+nn(p.other)}
+function allInPerKg(s){var b=Math.max(0.0001,nn(s.batchKg));return (nn(s.chKg)*b+nn(s.masala)+nn(s.proc))/b}
+
+/* mix-level numbers (independent of volume) */
+function mixStats(s){
+  var perKg=allInPerKg(s);
+  var tot=0;s.products.forEach(function(p){tot+=nn(p.share)});
+  var w=s.products.map(function(p){return tot>0?nn(p.share)/tot:0});
+  var baseP=0,baseC=0,avgG=0;
+  s.products.forEach(function(p,i){
+    baseP+=w[i]*nn(p.price);
+    baseC+=w[i]*productCost(p,perKg)*(1+nn(s.waste)/100);
+    avgG+=w[i]*nn(p.g);
+  });
+  var addInc=0,addCost=0,disc=0;
+  s.extras.forEach(function(e){
+    var share=nn(e.pct)/100;
+    if(e.type==='addon'){addInc+=share*nn(e.price);addCost+=share*nn(e.cost);}
+    else{disc+=share*(nn(e.price)/100)*baseP;}
+  });
+  var avgPrice=baseP+addInc-disc;
+  var avgCost=baseC+addCost;
+  var t=nn(s.tax)/100;
+  var netPrice=s.taxIncl?avgPrice/(1+t):avgPrice;
+  return {perKg:perKg,tot:tot,w:w,baseP:baseP,baseC:baseC,avgG:avgG,addInc:addInc,addCost:addCost,disc:disc,avgPrice:avgPrice,avgCost:avgCost,netPrice:netPrice,taxFactor:s.taxIncl?1/(1+t):1};
+}
+function fundingOf(s){return nn(s.setup)+nn(s.deposit)+nn(s.reserve)}
+
+/* full monthly calculation; opt can override units, rent settings, month multiplier */
+function calc(s,opt){
+  opt=opt||{};
+  var m=opt.mix||mixStats(s);
+  var units=nn(opt.units!==undefined?opt.units:s.units);
+  var days=Math.min(31,Math.max(1,Math.round(n0(s.days)||1)));
+  var mode=opt.rentMode||s.rentMode;
+  var rFixed=opt.rentFixed!==undefined?opt.rentFixed:s.rentFixed;
+  var rPct=opt.rentPct!==undefined?opt.rentPct:s.rentPct;
+  var fixedRent=(mode==='fixed'||mode==='both')?nn(rFixed):0;
+  var pctRent=(mode==='pct'||mode==='both')?nn(rPct)/100:0;
+  var others=[],owner=0,otherSum=0;
+  s.fixed.forEach(function(f){
+    if(f.on){var a=nn(f.amt);otherSum+=a;if(f.owner)owner+=a;if(a>0)others.push({name:f.name,amt:a,owner:!!f.owner});}
+  });
+  var fixedTotal=fixedRent+otherSum;
+  var rentPerUnit=pctRent*m.netPrice;
+  var keep=m.netPrice-m.avgCost-rentPerUnit;
+  var mu=units*days;
+  var sales=mu*m.netPrice,cogs=mu*m.avgCost,rentPctAmt=mu*rentPerUnit;
+  var moneyLeft=sales-cogs-rentPctAmt;
+  var profit=moneyLeft-fixedTotal;
+  var be=keep>0?Math.ceil(fixedTotal/(keep*days)-1e-9):Infinity;
+  if(be<0)be=0;
+  var funding=fundingOf(s);
+  var payback=profit>0?funding/profit:Infinity;
+  if(funding<=0)payback=0;
+  return {m:m,units:units,days:days,fixedRent:fixedRent,pctRent:pctRent,others:others,owner:owner,otherSum:otherSum,fixedTotal:fixedTotal,
+    rentPerUnit:rentPerUnit,keep:keep,mu:mu,sales:sales,cogs:cogs,rentPctAmt:rentPctAmt,moneyLeft:moneyLeft,profit:profit,cash:profit+owner,
+    be:be,beExact:keep>0?fixedTotal/(keep*days):Infinity,funding:funding,payback:payback};
+}
+
+/* =========================================================
+   FORMAT
+   ========================================================= */
+function inr(x){
+  if(!isFinite(x))return '–';
+  var r=Math.round(x);if(r===0)r=0;
+  var t='₹'+Math.abs(r).toLocaleString('en-IN');
+  return r<0?'−'+t:t;
+}
+function num(x,d){if(!isFinite(x))return '–';return x.toLocaleString('en-IN',{maximumFractionDigits:d===undefined?1:d,minimumFractionDigits:0})}
+function pct(x,d){if(!isFinite(x))return '–';return (x*100).toFixed(d===undefined?1:d).replace(/\.0$/,'')+'%'}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function trunc(t,n){t=String(t);return t.length>n?t.slice(0,n-1)+'…':t}
+function paybackText(p){
+  if(p===0)return {big:'0 months',sub:'no funding entered'};
+  if(!isFinite(p))return {big:'never',sub:'needs a monthly profit'};
+  if(p>240)return {big:'20+ years',sub:'more than 240 months'};
+  return {big:num(p,1)+' months',sub:'≈ '+num(p*52/12,0)+' weeks'};
+}
+function cls(x){return x<0?'neg':(x>0?'pos':'')}
+
+/* =========================================================
+   DOM HELPERS
+   ========================================================= */
+function $(id){return document.getElementById(id)}
+function setNum(el,v){if(document.activeElement!==el)el.value=(v===undefined||v===null||!isFinite(v))?'':String(Math.round(v*1000)/1000)}
+
+/* =========================================================
+   BUILD INPUT LISTS
+   ========================================================= */
+function buildFixed(){
+  var h='';
+  S.fixed.forEach(function(f,i){
+    h+='<div class="row'+(f.on?'':' off')+'" data-i="'+i+'">'+
+      '<input type="checkbox" '+(f.on?'checked':'')+' data-f="on" aria-label="Include '+esc(f.name)+'">'+
+      '<div><input class="inp txt wide" type="text" data-f="name" value="'+esc(f.name)+'" aria-label="Cost name">'+(f.est?'<span class="est">est.</span>':'')+'</div>'+
+      '<input class="inp" type="number" inputmode="decimal" min="0" step="100" data-f="amt" value="'+nn(f.amt)+'" aria-label="Amount per month for '+esc(f.name)+'">'+
+      '<button class="x" type="button" data-f="del" aria-label="Delete '+esc(f.name)+'">×</button></div>';
+  });
+  $('fixedList').innerHTML=h;
+}
+function buildSeason(){
+  var h='';
+  MONTHS.forEach(function(mn,i){h+='<div><label for="se'+i+'">'+mn+'</label><input class="inp" id="se'+i+'" type="number" inputmode="numeric" min="0" step="5" data-s="'+i+'" value="'+nn(S.season[i])+'"></div>'});
+  $('seasonGrid').innerHTML=h;
+  var o='';MONTHS.forEach(function(mn,i){o+='<option value="'+i+'"'+(i===S.startMonth?' selected':'')+'>'+mn+'</option>'});
+  $('startMonth').innerHTML=o;
+}
+function buildRentChips(){
+  var chips=[['fixed',10000,'₹10,000'],['fixed',15000,'₹15,000'],['fixed',20000,'₹20,000'],['fixed',30000,'₹30,000'],['pct',6,'6% of sales'],['pct',10,'10% of sales']];
+  var h='';chips.forEach(function(c,i){h+='<button class="chip" type="button" data-c="'+i+'">'+c[2]+'</button>'});
+  $('rentChips').innerHTML=h;
+  $('rentChips').onclick=function(e){
+    var b=e.target.closest('button[data-c]');if(!b)return;
+    var c=chips[+b.dataset.c];
+    if(c[0]==='fixed'){S.rentMode='fixed';S.rentFixed=c[1];}else{S.rentMode='pct';S.rentPct=c[1];}
+    syncInputs();update();
+  };
+}
+function buildMix(){
+  var h='<thead><tr><th>Product</th><th>Price ₹<br>(incl. GST)</th><th>Chicken g<br>(raw)</th><th>Other cost ₹</th><th>Cost ₹</th><th>Share %</th><th>Orders / day</th><th>I keep ₹<br>(after GST)</th><th>Margin</th><th></th></tr></thead><tbody>';
+  S.products.forEach(function(p,i){
+    h+='<tr data-i="'+i+'"><td><input class="inp txt" type="text" data-f="name" value="'+esc(p.name)+'" aria-label="Product name"></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="price" value="'+nn(p.price)+'" aria-label="Price of '+esc(p.name)+'"></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="g" value="'+nn(p.g)+'" aria-label="Grams of chicken in '+esc(p.name)+'"></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="other" value="'+nn(p.other)+'" aria-label="Other cost of '+esc(p.name)+'"></td>'+
+    '<td data-o="cost"></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" max="100" data-f="share" value="'+nn(p.share)+'" aria-label="Share of sales for '+esc(p.name)+'"></td>'+
+    '<td data-o="units"></td><td data-o="keep"></td><td data-o="margin"></td>'+
+    '<td><button class="x" type="button" data-f="del" aria-label="Delete '+esc(p.name)+'">×</button></td></tr>';
+  });
+  h+='<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td data-o="totshare"></td><td data-o="totunits"></td><td></td><td></td><td></td></tr></tbody>';
+  $('mixTable').innerHTML=h;
+}
+function buildExtras(){
+  var h='<thead><tr><th>Name</th><th>Type</th><th>Price ₹ (add-on)<br>or % off (discount)</th><th>Cost ₹<br>(add-on)</th><th>% of orders</th><th></th></tr></thead><tbody>';
+  S.extras.forEach(function(e,i){
+    h+='<tr data-i="'+i+'"><td><input class="inp txt" type="text" data-f="name" value="'+esc(e.name)+'" aria-label="Extra name"></td>'+
+    '<td><select class="inp" data-f="type" aria-label="Type of '+esc(e.name)+'"><option value="addon"'+(e.type==='addon'?' selected':'')+'>Add-on</option><option value="disc"'+(e.type==='disc'?' selected':'')+'>Discount</option></select></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="price" value="'+nn(e.price)+'" aria-label="Price or percent for '+esc(e.name)+'"></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" data-f="cost" value="'+nn(e.cost)+'" aria-label="Cost of '+esc(e.name)+'"></td>'+
+    '<td><input class="inp" type="number" inputmode="decimal" min="0" max="100" data-f="pct" value="'+nn(e.pct)+'" aria-label="Percent of orders for '+esc(e.name)+'"></td>'+
+    '<td><button class="x" type="button" data-f="del" aria-label="Delete '+esc(e.name)+'">×</button></td></tr>';
+  });
+  h+='</tbody>';
+  $('extraTable').innerHTML=h;
+}
+
+/* sync static inputs with state */
+function syncInputs(){
+  setNum($('units'),S.units);setNum($('days'),S.days);setNum($('plan'),S.plan);
+  setNum($('rentFixed'),S.rentFixed);setNum($('rentPct'),S.rentPct);
+  setNum($('setup'),S.setup);setNum($('deposit'),S.deposit);setNum($('reserve'),S.reserve);
+  setNum($('tax'),S.tax);$('taxIncl').checked=!!S.taxIncl;
+  setNum($('chKg'),S.chKg);setNum($('batchKg'),S.batchKg);setNum($('masala'),S.masala);setNum($('proc'),S.proc);setNum($('waste'),S.waste);
+  document.querySelectorAll('[data-rm]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.rm===S.rentMode))});
+  $('rentFixedField').hidden=S.rentMode==='pct';
+  $('rentPctField').hidden=S.rentMode==='fixed';
+  var sl=$('unitsSlider');sl.max=String(Math.max(300,Math.ceil(nn(S.plan)*3),Math.ceil(nn(S.units)*1.2)));sl.value=String(nn(S.units));
+}
+
+/* =========================================================
+   RENDER OUTPUTS
+   ========================================================= */
+var VIEW='flow';
+function update(){
+  var C=calc(S),m=C.m;
+  renderKpis(C);
+  $('funding').textContent=inr(C.funding);
+  $('fixedTotal').textContent=inr(C.fixedTotal);
+  $('allin').textContent=inr(m.perKg)+' / kg';
+  var kg=C.units*m.avgG/1000;
+  setNum($('kg'),Math.round(kg*100)/100);
+  $('kgHint').textContent=m.avgG>0?('Average '+num(m.avgG,0)+' g of boneless chicken per order at your mix. Tandoori uses none, so it does not count here.'):'Set grams of chicken in Sales mix settings to use this.';
+  renderVerdict(C);
+  renderMixOut(C);
+  renderView(C);
+  renderLine(C);
+  renderRentTable(C);
+  renderLadder(C);
+  renderYear(C);
+  save();
+}
+
+function renderKpis(C){
+  var u=S.unitName;
+  var be=C.be;
+  $('kv1').textContent=isFinite(be)?num(be,0)+'/day':'never';
+  $('ks1').textContent=isFinite(be)?(u+'s a day to cover costs'):'each '+u+' loses money';
+  $('kv2').textContent=inr(C.profit);$('kv2').className='v '+cls(C.profit);
+  $('ks2').textContent='at '+num(C.units,1)+' '+u+'s/day × '+C.days+' days';
+  $('kv3').textContent=inr(C.cash);$('kv3').className='v '+cls(C.cash);
+  $('ks3').textContent=C.owner>0?'profit + my '+inr(C.owner)+' salary':'profit + my salary (₹0 set)';
+  var pb=paybackText(C.payback);
+  $('kv4').textContent=pb.big;$('ks4').textContent=pb.sub+' · funding '+inr(C.funding);
+  $('k2').className='kpi '+(C.profit>0?'k-pos':(C.profit<0?'k-neg':''));
+  $('k3').className='kpi '+(C.cash>0?'k-pos':(C.cash<0?'k-neg':''));
+}
+
+function renderVerdict(C){
+  var u=S.unitName,el=$('verdict'),h='';
+  var biggest=null;
+  var list=C.others.slice();
+  if(C.fixedRent>0)list.push({name:'Rent',amt:C.fixedRent});
+  list.forEach(function(f){if(!biggest||f.amt>biggest.amt)biggest=f});
+  var withoutRent=C.profit+C.fixedRent+C.rentPctAmt;
+  if(C.keep<=0){
+    el.className='card verdict bad';
+    h='<b>Every '+u+' loses money before fixed costs.</b> After GST you receive '+inr(C.m.netPrice)+' per '+u+' but cost and rent take '+inr(C.m.avgCost+C.rentPerUnit)+'. Raise prices or cut food cost first; volume cannot fix this.';
+  }else if(C.profit<0){
+    el.className='card verdict bad';
+    var need=Math.max(0,C.be-C.units);
+    h='At <b>'+num(C.units,1)+' '+u+'s a day</b> you <b class="neg">lose '+inr(-C.profit)+' a month</b>. '+
+      (biggest?'Your biggest fixed cost is <b>'+esc(biggest.name)+'</b> ('+inr(biggest.amt)+', '+pct(biggest.amt/C.fixedTotal,0)+' of fixed costs). ':'')+
+      'You need about <b>'+num(need,0)+' more '+u+'s a day</b> (break-even is '+num(C.be,0)+'). '+
+      'Without rent the result would be <b class="'+cls(withoutRent)+'">'+(withoutRent>=0?'a profit of ':'a loss of ')+inr(Math.abs(withoutRent))+'</b>.';
+  }else if(C.profit===0){
+    el.className='card verdict';
+    h='You are exactly at break-even at <b>'+num(C.units,1)+' '+u+'s a day</b>. Every extra '+u+' earns you '+inr(C.keep)+'.';
+  }else{
+    el.className='card verdict good';
+    var above=C.units-C.be;
+    h='At <b>'+num(C.units,1)+' '+u+'s a day</b> you make <b class="pos">'+inr(C.profit)+' a month</b>. '+
+      'That is <b>'+num(above,0)+' '+u+'s a day ('+pct(C.be>0?above/C.be:0,0)+') above break-even</b> of '+num(C.be,0)+'. '+
+      'Every '+u+' you lose costs you <b>'+inr(C.keep)+'</b> of profit'+(C.days?', about '+inr(C.keep*C.days)+' a month for each '+u+' a day.':'.');
+  }
+  el.innerHTML=h;
+}
+
+/* ------------ money-flow views ------------ */
+function colorFor(i){var p=['#5B7DB1','#6C8EBF','#7A9CC6','#8AAAD0','#9BB8DA','#A9C2E0','#B7CCE6','#C5D6EC'];return p[i%p.length]}
+function steps(C){
+  /* ordered list of costs for funnel/bars */
+  var st=[{name:'Cost of goods',amt:C.cogs,color:'#F2994A'}];
+  if(C.rentPctAmt>0)st.push({name:'Rent ('+num(C.pctRent*100,1)+'% of sales)',amt:C.rentPctAmt,color:'#A66BBE'});
+  if(C.fixedRent>0)st.push({name:'Rent (fixed)',amt:C.fixedRent,color:'#5B7DB1'});
+  C.others.forEach(function(o,i){st.push({name:o.name,amt:o.amt,color:colorFor(i+1)})});
+  return st;
+}
+function renderView(C){
+  $('viewFlow').hidden=VIEW!=='flow';$('viewFunnel').hidden=VIEW!=='funnel';$('viewBars').hidden=VIEW!=='bars';
+  document.querySelectorAll('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.view===VIEW))});
+  if(!(C.sales>0)){
+    var msg='<p class="note">Enter orders per day above zero to see where the money goes.</p>';
+    $('viewFlow').innerHTML=msg;$('viewFunnel').innerHTML=msg;$('viewBars').innerHTML=msg;$('viewNote').textContent='';return;
+  }
+  if(VIEW==='flow')renderFlow(C);else if(VIEW==='funnel')renderFunnel(C);else renderBars(C);
+  $('viewNote').textContent=C.profit<0?'Dark red = shortfall you must fund from your own pocket or reserve each month.':'Green = money that stays with the business as profit.';
+}
+
+function renderFlow(C){
+  var S0=C.sales,Cg=C.cogs,R=C.rentPctAmt;
+  var items=[];
+  if(C.fixedRent>0)items.push({name:'Rent (fixed)',amt:C.fixedRent});
+  C.others.forEach(function(o){items.push({name:o.name,amt:o.amt})});
+  var F=C.fixedTotal;
+  var nodes=[],links=[];
+  function N(id,col,label,value,color){nodes.push({id:id,col:col,label:label,value:value,color:color});}
+  function L(s,t,v,color){if(v>0.005)links.push({s:s,t:t,v:v,color:color});}
+  var contribOk=S0>=Cg+R;
+  var left=contribOk?S0-Cg-R:0;
+  var short=0,profit=0;
+  if(contribOk){if(left>=F)profit=left-F;else short=F-left;}else{short=F;}
+  N('sales',0,'Sales',S0,'#2B2118');
+  N('cogs',1,'Cost of goods',Cg,'#F2994A');
+  if(R>0)N('rent',1,'Rent ('+num(C.pctRent*100,1)+'% of sales)',R,'#A66BBE');
+  if(left>0)N('left',1,'Money left',left,'#3E9B6B');
+  if(short>0)N('short',1,'Shortfall you must fund',short,'#7A1212');
+  if(F>0)N('fixed',2,'Fixed costs',F,'#5B7DB1');
+  if(profit>0)N('profit',2,'Profit',profit,'#17803D');
+  items.forEach(function(it,i){N('f'+i,3,it.name,it.amt,colorFor(i))});
+  if(contribOk){
+    L('sales','cogs',Cg,'#F2994A');L('sales','rent',R,'#A66BBE');L('sales','left',left,'#3E9B6B');
+    if(left>=F){L('left','fixed',F,'#5B7DB1');L('left','profit',profit,'#17803D');}
+    else{L('left','fixed',left,'#5B7DB1');L('short','fixed',short,'#7A1212');}
+  }else{
+    var tot=Cg+R;
+    L('sales','cogs',S0*Cg/tot,'#F2994A');L('sales','rent',S0*R/tot,'#A66BBE');
+    L('short','fixed',short,'#7A1212');
+  }
+  items.forEach(function(it,i){L('fixed','f'+i,it.amt,colorFor(i))});
+  $('viewFlow').innerHTML=sankey(nodes,links,S0,contribOk?'':'Each order costs more than it brings in before fixed costs, so Cost of goods/rent are only partly covered by sales.');
+}
+
+function sankey(nodes,links,sales,warn){
+  var W=980,nodeW=16,colX=[150,360,570,780],minH=26,gap=16;
+  var byId={};nodes.forEach(function(n){byId[n.id]=n;n.out=[];n.in=[]});
+  links=links.filter(function(l){return byId[l.s]&&byId[l.t]});
+  links.forEach(function(l){byId[l.s].out.push(l);byId[l.t].in.push(l)});
+  nodes.forEach(function(n){
+    var o=0,i=0;n.out.forEach(function(l){o+=l.v});n.in.forEach(function(l){i+=l.v});
+    n.flow=Math.max(o,i,n.value*0+0);
+    if(n.flow===0)n.flow=n.value;
+  });
+  var cols=[[],[],[],[]];nodes.forEach(function(n){cols[n.col].push(n)});
+  var maxSum=0;cols.forEach(function(c){var t=0;c.forEach(function(n){t+=n.flow});if(t>maxSum)maxSum=t});
+  var scale=380/maxSum,Hs;
+  function colH(c){var t=0;c.forEach(function(n){t+=Math.max(n.flow*scale,minH)});return t+gap*Math.max(0,c.length-1)}
+  for(var k=0;k<40;k++){var mh=0;cols.forEach(function(c){mh=Math.max(mh,colH(c))});if(mh<=480)break;scale*=0.92}
+  var mh2=0;cols.forEach(function(c){mh2=Math.max(mh2,colH(c))});
+  Hs=mh2+50;
+  cols.forEach(function(c){
+    var y=(Hs-colH(c))/2;
+    c.forEach(function(n){n.h=Math.max(n.flow*scale,minH);n.x=colX[n.col];n.y=y;y+=n.h+gap});
+  });
+  /* link offsets */
+  nodes.forEach(function(n){
+    n.out.sort(function(a,b){return byId[a.t].y-byId[b.t].y});
+    n.in.sort(function(a,b){return byId[a.s].y-byId[b.s].y});
+    var oy=n.y;n.out.forEach(function(l){l.w=Math.max(l.v*scale,0.8);l.y0=oy;oy+=l.w});
+    var iy=n.y;n.in.forEach(function(l){l.w=Math.max(l.v*scale,0.8);l.y1=iy;iy+=l.w});
+  });
+  var svg='<svg viewBox="0 0 '+W+' '+Hs+'" role="img" aria-label="Flow chart of where monthly sales money goes">';
+  links.forEach(function(l){
+    var s=byId[l.s],t=byId[l.t];
+    var x0=s.x+nodeW,x1=t.x,xm=(x0+x1)/2;
+    var d='M'+x0+','+l.y0+' C'+xm+','+l.y0+' '+xm+','+l.y1+' '+x1+','+l.y1+' L'+x1+','+(l.y1+l.w)+' C'+xm+','+(l.y1+l.w)+' '+xm+','+(l.y0+l.w)+' '+x0+','+(l.y0+l.w)+' Z';
+    svg+='<path d="'+d+'" fill="'+l.color+'" fill-opacity=".38"><title>'+esc(s.label)+' → '+esc(t.label)+': '+inr(l.v)+'</title></path>';
+  });
+  nodes.forEach(function(n){
+    svg+='<rect x="'+n.x+'" y="'+n.y+'" width="'+nodeW+'" height="'+n.h+'" rx="3" fill="'+n.color+'"><title>'+esc(n.label)+': '+inr(n.value)+'</title></rect>';
+    var cy=n.y+n.h/2;
+    var anchor=n.col===0?'end':'start',tx=n.col===0?n.x-8:n.x+nodeW+8;
+    var share=sales>0?n.value/sales:0;
+    svg+='<text x="'+tx+'" y="'+(cy-3)+'" text-anchor="'+anchor+'" font-size="12.5" font-weight="700" fill="#2B2118" stroke="#FFF8EF" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">'+esc(trunc(n.label,n.col===3?26:24))+'</text>';
+    svg+='<text x="'+tx+'" y="'+(cy+11)+'" text-anchor="'+anchor+'" font-size="12" fill="#4A3E35" stroke="#FFF8EF" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">'+inr(n.value)+' · '+pct(share,1)+'</text>';
+  });
+  svg+='</svg>';
+  return (warn?'<p class="note" style="color:#C62828;font-weight:700">'+esc(warn)+'</p>':'')+svg;
+}
+
+function renderFunnel(C){
+  var st=steps(C),S0=C.sales,rem=S0,h='';
+  function row(name,topF,botF,amt,color,cls2,right){
+    var tw=Math.max(0,topF)*100,bw=Math.max(0,botF)*100;
+    var tl=50-tw/2,tr=50+tw/2,bl=50-bw/2,br=50+bw/2;
+    return '<div class="fn-row '+cls2+'"><div class="nm">'+esc(name)+'</div>'+
+    '<svg viewBox="0 0 100 34" preserveAspectRatio="none" role="img" aria-label="'+esc(name)+'"><polygon points="'+tl+',0 '+tr+',0 '+br+',34 '+bl+',34" fill="'+color+'"/></svg>'+
+    '<div class="am">'+right+'</div></div>';
+  }
+  h+=row('Sales (after GST)',1,1,S0,'#2B2118','','<b>'+inr(S0)+'</b> · 100%');
+  st.forEach(function(s){
+    var before=rem,after=rem-s.amt;
+    var covered=Math.min(s.amt,Math.max(0,before)),nc=s.amt-covered;
+    var topF=Math.max(0,before)/S0,botF=Math.max(0,after)/S0;
+    var right='took <b>'+inr(s.amt)+'</b> ('+pct(s.amt/S0,1)+')<br>money left: <b class="'+(after<0?'neg':'')+'">'+inr(after)+'</b>';
+    if(nc>0.5)right='<span class="neg"><b>not covered</b>'+(covered>0.5?' (short '+inr(nc)+')':'')+'</span><br>costs '+inr(s.amt)+' · '+pct(s.amt/S0,1)+' of sales';
+    h+=row(s.name,topF,botF,s.amt,nc>0.5?'#C9A0A0':s.color,nc>0.5?'nc':'',right);
+    rem=after;
+  });
+  var prof=rem;
+  h+='<div class="fn-row"><div class="nm '+(prof<0?'neg':'pos')+'">'+(prof<0?'Loss':'Profit')+'</div><svg viewBox="0 0 100 34" preserveAspectRatio="none"><polygon points="'+(prof>0?'0,0 100,0 100,34 0,34':'0,0 0,0 0,34 0,34')+'" fill="#17803D"/>'+(prof<0?'<rect x="0" y="0" width="100" height="34" fill="#7A1212"/>':'')+'</svg><div class="am"><b class="'+cls(prof)+'">'+inr(prof)+'</b> · '+pct(prof/S0,1)+' of sales</div></div>';
+  $('viewFunnel').innerHTML=h;
+}
+
+function renderBars(C){
+  var st=steps(C),S0=C.sales,h='';
+  st.forEach(function(s){
+    h+='<div class="barrow"><div style="font-weight:700;font-size:13px">'+esc(s.name)+'</div><div class="bartrack"><div class="barfill" style="width:'+Math.min(100,s.amt/S0*100)+'%;background:'+s.color+'"></div></div><div style="font-size:13px;text-align:right"><b>'+inr(s.amt)+'</b> · '+pct(s.amt/S0,1)+'</div></div>';
+  });
+  var pf=C.profit;
+  h+='<div class="barrow"><div style="font-weight:800;font-size:13px" class="'+(pf<0?'neg':'pos')+'">'+(pf<0?'Loss':'Profit')+'</div><div class="bartrack"><div class="barfill" style="width:'+Math.min(100,Math.abs(pf)/S0*100)+'%;background:'+(pf<0?'#C62828':'#17803D')+'"></div></div><div style="font-size:13px;text-align:right"><b class="'+cls(pf)+'">'+inr(pf)+'</b> · '+pct(pf/S0,1)+'</div></div>';
+  h+='<div class="barrow"><div style="font-weight:700;font-size:13px">Total sales</div><div class="bartrack"><div class="barfill" style="width:100%;background:#2B2118"></div></div><div style="font-size:13px;text-align:right"><b>'+inr(S0)+'</b> · 100%</div></div>';
+  $('viewBars').innerHTML=h;
+}
+
+/* ------------ profit line chart ------------ */
+function renderLine(C){
+  var W=760,H=340,pl=74,pr=22,pt=22,pb=46;
+  var be=isFinite(C.be)?C.be:0;
+  var xmax=Math.max(20,nn(S.plan)*2,C.units*1.4,be*1.6);
+  xmax=niceCeil(xmax);
+  var y0=calc(S,{units:0,mix:C.m}).profit,y1=calc(S,{units:xmax,mix:C.m}).profit;
+  var ymin=Math.min(y0,y1,C.profit,0),ymax=Math.max(y0,y1,C.profit,0);
+  if(ymax===ymin){ymax=ymin+1}
+  var span=ymax-ymin;ymin-=span*0.06;ymax+=span*0.06;
+  function X(x){return pl+(x/xmax)*(W-pl-pr)}
+  function Y(y){return pt+(1-(y-ymin)/(ymax-ymin))*(H-pt-pb)}
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Monthly profit against orders per day">';
+  var yt=ticks(ymin,ymax,5);
+  yt.forEach(function(t){svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" stroke="#EADFD2"/><text x="'+(pl-8)+'" y="'+(Y(t)+4)+'" text-anchor="end" font-size="11" fill="#665850">'+shortInr(t)+'</text>'});
+  var xt=ticks(0,xmax,6);
+  xt.forEach(function(t){svg+='<text x="'+X(t)+'" y="'+(H-pb+18)+'" text-anchor="middle" font-size="11" fill="#665850">'+num(t,0)+'</text>'});
+  svg+='<text x="'+((pl+W-pr)/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="#665850">orders per day</text>';
+  svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#2B2118" stroke-width="1.5"/>';
+  /* areas */
+  var zy=Y(0);
+  var cross=(y0<0&&y1>0)?(-y0/(y1-y0))*xmax:null;
+  if(cross!==null){
+    svg+='<polygon points="'+X(0)+','+zy+' '+X(0)+','+Y(y0)+' '+X(cross)+','+zy+'" fill="#C62828" fill-opacity=".12"/>';
+    svg+='<polygon points="'+X(cross)+','+zy+' '+X(xmax)+','+Y(y1)+' '+X(xmax)+','+zy+'" fill="#17803D" fill-opacity=".12"/>';
+  }else if(y1<=0){svg+='<polygon points="'+X(0)+','+zy+' '+X(0)+','+Y(y0)+' '+X(xmax)+','+Y(y1)+' '+X(xmax)+','+zy+'" fill="#C62828" fill-opacity=".12"/>'}
+  else{svg+='<polygon points="'+X(0)+','+zy+' '+X(0)+','+Y(y0)+' '+X(xmax)+','+Y(y1)+' '+X(xmax)+','+zy+'" fill="#17803D" fill-opacity=".12"/>'}
+  /* line, segment coloured */
+  if(cross!==null){
+    svg+='<line x1="'+X(0)+'" y1="'+Y(y0)+'" x2="'+X(cross)+'" y2="'+zy+'" stroke="#C62828" stroke-width="3" stroke-linecap="round"/>';
+    svg+='<line x1="'+X(cross)+'" y1="'+zy+'" x2="'+X(xmax)+'" y2="'+Y(y1)+'" stroke="#17803D" stroke-width="3" stroke-linecap="round"/>';
+  }else{
+    svg+='<line x1="'+X(0)+'" y1="'+Y(y0)+'" x2="'+X(xmax)+'" y2="'+Y(y1)+'" stroke="'+(y1<=0?'#C62828':'#17803D')+'" stroke-width="3" stroke-linecap="round"/>';
+  }
+  /* break-even marker */
+  if(isFinite(C.beExact)&&C.beExact<=xmax){
+    svg+='<line x1="'+X(C.beExact)+'" x2="'+X(C.beExact)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#E8456B" stroke-dasharray="5 4" stroke-width="1.8"/>';
+    var lx=X(C.beExact),anc=lx>W-170?'end':'start',off=anc==='end'?-8:8;
+    svg+='<text x="'+(lx+off)+'" y="'+(pt+12)+'" text-anchor="'+anc+'" font-size="12" font-weight="800" fill="#C8264F">Break-even: '+num(C.be,0)+' orders/day</text>';
+  }
+  /* plan marker */
+  if(nn(S.plan)>0&&nn(S.plan)<=xmax){
+    svg+='<line x1="'+X(nn(S.plan))+'" x2="'+X(nn(S.plan))+'" y1="'+(H-pb)+'" y2="'+(H-pb-10)+'" stroke="#665850" stroke-width="2"/>';
+  }
+  /* current point */
+  if(C.units<=xmax){
+    var cx=X(C.units),cy=Y(C.profit),a2=cx>W-190?'end':'start',o2=a2==='end'?-12:12;
+    svg+='<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#fff" stroke="'+(C.profit<0?'#C62828':'#17803D')+'" stroke-width="3.5"/>';
+    svg+='<text x="'+(cx+o2)+'" y="'+(cy-12)+'" text-anchor="'+a2+'" font-size="12.5" font-weight="800" fill="'+(C.profit<0?'#C62828':'#17803D')+'" stroke="#fff" stroke-width="3" paint-order="stroke">You: '+num(C.units,0)+'/day → '+inr(C.profit)+'</text>';
+  }
+  svg+='</svg>';
+  $('lineChart').innerHTML=svg;
+}
+function niceCeil(x){var p=Math.pow(10,Math.floor(Math.log10(x)));var f=x/p;var n=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;return n*p}
+function ticks(a,b,k){
+  var span=b-a;if(span<=0)return [a];
+  var raw=span/k,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;
+  var step=(f<=1?1:f<=2?2:f<=5?5:10)*p;
+  var out=[],t=Math.ceil(a/step)*step;
+  for(;t<=b+1e-9;t+=step)out.push(Math.abs(t)<1e-9?0:t);
+  return out;
+}
+function shortInr(v){
+  var a=Math.abs(v),s=v<0?'−':'';
+  if(a>=10000000)return s+'₹'+(a/10000000).toFixed(1).replace(/\.0$/,'')+'Cr';
+  if(a>=100000)return s+'₹'+(a/100000).toFixed(1).replace(/\.0$/,'')+'L';
+  if(a>=1000)return s+'₹'+(a/1000).toFixed(a%1000===0?0:1)+'k';
+  return s+'₹'+Math.round(a);
+}
+
+/* ------------ rent comparison ------------ */
+function rentLabel(mode,f,p){
+  if(mode==='fixed')return 'Fixed '+inr(f)+' / month';
+  if(mode==='pct')return num(p,1)+'% of sales';
+  return 'Fixed '+inr(f)+' + '+num(p,1)+'% of sales';
+}
+function renderRentTable(C){
+  var opts=[{label:'My rent: '+rentLabel(S.rentMode,S.rentFixed,S.rentPct),mode:S.rentMode,f:S.rentFixed,p:S.rentPct,me:true},
+    {label:'Fixed ₹10,000',mode:'fixed',f:10000,p:0},{label:'Fixed ₹25,000',mode:'fixed',f:25000,p:0},
+    {label:'6% of sales',mode:'pct',f:0,p:6},{label:'10% of sales',mode:'pct',f:0,p:10}];
+  var rows=opts.map(function(o){var r=calc(S,{rentMode:o.mode,rentFixed:o.f,rentPct:o.p,mix:C.m});return {o:o,r:r,rent:r.fixedRent+r.rentPctAmt}});
+  var best=-Infinity;rows.forEach(function(x){if(x.r.profit>best)best=x.r.profit});
+  var h='<thead><tr><th>Rent option</th><th>Rent / month</th><th>Profit / month</th><th>Break-even / day</th><th>Funding back in</th></tr></thead><tbody>';
+  rows.forEach(function(x){
+    var pb=paybackText(x.r.payback);
+    h+='<tr class="'+(x.o.me?'cur':'')+'"><td>'+esc(x.o.label)+(x.r.profit===best&&rows.length>1?' <span class="pill good">best</span>':'')+'</td><td>'+inr(x.rent)+'</td><td class="'+cls(x.r.profit)+'"><b>'+inr(x.r.profit)+'</b></td><td>'+(isFinite(x.r.be)?num(x.r.be,0):'never')+'</td><td>'+pb.big+'</td></tr>';
+  });
+  h+='</tbody>';
+  $('rentTable').innerHTML=h;
+}
+
+/* ------------ ladder ------------ */
+function renderLadder(C){
+  var plan=nn(S.plan)||Math.max(1,C.units);
+  var fr=[0.25,0.5,0.75,1,1.25,1.5,2];
+  var lv=[];fr.forEach(function(f){var u=Math.max(1,Math.round(plan*f));if(lv.indexOf(u)<0)lv.push(u)});
+  var rows=lv.map(function(u){return {u:u,be:false}});
+  if(isFinite(C.be)&&C.be>0&&lv.indexOf(C.be)<0)rows.push({u:C.be,be:true});
+  rows.sort(function(a,b){return a.u-b.u});
+  var nearest=null,bd=Infinity;rows.forEach(function(r){var d=Math.abs(r.u-C.units);if(!r.be&&d<bd){bd=d;nearest=r}});
+  var h='<thead><tr><th>Orders / day</th><th>Chicken kg / day</th><th>Profit / month</th><th>Hit vs plan ('+num(plan,0)+')</th><th>Funding back in</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var c=calc(S,{units:r.u,mix:C.m}),pb=paybackText(c.payback);
+    var kg=r.u*C.m.avgG/1000;
+    h+='<tr class="'+(r.be?'be':(r===nearest&&bd<=Math.max(1,r.u*0.05)?'cur':''))+'"><td>'+num(r.u,0)+(r.be?' (break-even)':'')+'</td><td>'+num(kg,1)+'</td><td class="'+cls(c.profit)+'"><b>'+inr(c.profit)+'</b></td><td>'+pct(plan>0?r.u/plan:0,0)+'</td><td>'+pb.big+'</td></tr>';
+  });
+  h+='</tbody>';
+  $('ladder').innerHTML=h;
+}
+
+/* ------------ year view ------------ */
+function yearData(C){
+  var out=[],cum=0,payIdx=-1;
+  for(var i=0;i<12;i++){
+    var mi=(S.startMonth+i)%12;
+    var mult=nn(S.season[mi])/100;
+    var c=calc(S,{units:C.units*mult,mix:C.m});
+    cum+=c.profit;
+    if(payIdx<0&&C.funding>0&&cum>=C.funding)payIdx=i;
+    out.push({mi:mi,mult:mult,profit:c.profit,cum:cum});
+  }
+  return {rows:out,payIdx:payIdx,total:cum};
+}
+function renderYear(C){
+  var Y=yearData(C);
+  var W=760,H=340,pl=74,pr=22,pt=26,pb=44;
+  var vals=[0,C.funding];Y.rows.forEach(function(r){vals.push(r.profit,r.cum)});
+  var ymin=Math.min.apply(null,vals),ymax=Math.max.apply(null,vals);
+  if(ymax===ymin)ymax=ymin+1;var sp=ymax-ymin;ymin-=sp*.05;ymax+=sp*.08;
+  function YY(v){return pt+(1-(v-ymin)/(ymax-ymin))*(H-pt-pb)}
+  var bw=(W-pl-pr)/12;
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Year view of monthly profit and running total against funding">';
+  ticks(ymin,ymax,5).forEach(function(t){svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+YY(t)+'" y2="'+YY(t)+'" stroke="#EADFD2"/><text x="'+(pl-8)+'" y="'+(YY(t)+4)+'" text-anchor="end" font-size="11" fill="#665850">'+shortInr(t)+'</text>'});
+  svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+YY(0)+'" y2="'+YY(0)+'" stroke="#2B2118" stroke-width="1.5"/>';
+  Y.rows.forEach(function(r,i){
+    var x=pl+i*bw+bw*0.18,w=bw*0.64,y=YY(Math.max(0,r.profit)),h=Math.abs(YY(r.profit)-YY(0));
+    svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+Math.max(1,h)+'" rx="3" fill="'+(r.profit<0?'#C62828':'#17803D')+'" fill-opacity=".85"><title>'+MONTHS[r.mi]+': profit '+inr(r.profit)+' (volume '+Math.round(r.mult*100)+'%) · running total '+inr(r.cum)+'</title></rect>';
+    svg+='<text x="'+(pl+i*bw+bw/2)+'" y="'+(H-pb+17)+'" text-anchor="middle" font-size="11.5" fill="#665850" font-weight="'+(i===Y.payIdx?800:500)+'">'+MONTHS[r.mi]+'</text>';
+  });
+  if(C.funding>0){
+    svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+YY(C.funding)+'" y2="'+YY(C.funding)+'" stroke="#E8456B" stroke-dasharray="6 4" stroke-width="2"/>';
+    svg+='<text x="'+(W-pr)+'" y="'+(YY(C.funding)-6)+'" text-anchor="end" font-size="12" font-weight="800" fill="#C8264F">Funding '+inr(C.funding)+'</text>';
+  }
+  var pts=Y.rows.map(function(r,i){return (pl+i*bw+bw/2)+','+YY(r.cum)}).join(' ');
+  svg+='<polyline points="'+pts+'" fill="none" stroke="#2B2118" stroke-width="2.5"/>';
+  Y.rows.forEach(function(r,i){svg+='<circle cx="'+(pl+i*bw+bw/2)+'" cy="'+YY(r.cum)+'" r="3.5" fill="#2B2118"/>'});
+  if(Y.payIdx>=0){var px=pl+Y.payIdx*bw+bw/2;svg+='<circle cx="'+px+'" cy="'+YY(Y.rows[Y.payIdx].cum)+'" r="8" fill="none" stroke="#E8456B" stroke-width="3"/>'}
+  svg+='</svg>';
+  $('yearChart').innerHTML=svg+'<div class="legend">Bars = profit each month · black line = running total · pink dashed line = your funding.</div>';
+  var note;
+  if(C.funding<=0)note='No funding entered.';
+  else if(Y.payIdx>=0)note='Funding is back in <b>month '+(Y.payIdx+1)+' ('+MONTHS[Y.rows[Y.payIdx].mi]+')</b>. Profit over these 12 months: <b class="'+cls(Y.total)+'">'+inr(Y.total)+'</b>.';
+  else if(Y.total>0){var avg=Y.total/12;note='Not back within 12 months. Profit over these 12 months: <b>'+inr(Y.total)+'</b>; at that pace funding returns in about <b>'+num(C.funding/avg,0)+' months</b>.';}
+  else note='Over these 12 months you lose <b class="neg">'+inr(-Y.total)+'</b>; funding does not come back.';
+  $('yearNote').innerHTML=note;
+}
+
+/* ------------ mix tab outputs ------------ */
+function renderMixOut(C){
+  var m=C.m;
+  var rows=$('mixTable').querySelectorAll('tbody tr[data-i]');
+  var totUnits=0;
+  rows.forEach(function(tr){
+    var i=+tr.dataset.i,p=S.products[i];if(!p)return;
+    var cost=productCost(p,m.perKg)*(1+nn(S.waste)/100);
+    var net=nn(p.price)*m.taxFactor;
+    var keep=net-cost;
+    var u=C.units*m.w[i];totUnits+=u;
+    tr.querySelector('[data-o=cost]').textContent=inr(cost);
+    tr.querySelector('[data-o=units]').textContent=num(u,1);
+    var k=tr.querySelector('[data-o=keep]');k.textContent=inr(keep);k.className=cls(keep);
+    var mg=tr.querySelector('[data-o=margin]');mg.textContent=net>0?pct(keep/net,0):'–';mg.className=cls(keep);
+  });
+  var ts=$('mixTable').querySelector('[data-o=totshare]');
+  if(ts){ts.textContent=num(m.tot,1)+'%';ts.className=Math.abs(m.tot-100)<0.05?'pos':'neg';}
+  var tu=$('mixTable').querySelector('[data-o=totunits]');if(tu)tu.textContent=num(totUnits,1);
+  $('mixWarn').innerHTML=Math.abs(m.tot-100)<0.05?'<span class="pill good">Shares total 100%</span>':'<span class="pill warn">Shares total '+num(m.tot,1)+'%</span> The calculator treats them as relative weights, so results stay sensible. Press “Scale shares to 100%” to tidy up.';
+  $('mixStats').innerHTML=
+    stat('Average price (incl. extras)',inr(m.avgPrice))+
+    stat('Average price after GST',inr(m.netPrice))+
+    stat('Average cost (incl. wastage)',inr(m.avgCost))+
+    stat('Margin after GST',m.netPrice>0?pct((m.netPrice-m.avgCost)/m.netPrice,1):'–')+
+    stat('I keep per order (before rent %)',inr(m.netPrice-m.avgCost))+
+    stat('I keep per order (after rent)',inr(C.keep))+
+    stat('Average chicken per order',num(m.avgG,0)+' g')+
+    stat('Chicken at current volume',num(C.units*m.avgG/1000,1)+' kg / day');
+}
+function stat(l,v){return '<div class="stat"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>'}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+function bindNum(id,key,min,max,after){
+  $(id).addEventListener('input',function(){
+    var v=n0(this.value);if(min!==undefined)v=Math.max(min,v);if(max!==undefined)v=Math.min(max,v);
+    S[key]=v;if(after)after();update();
+  });
+}
+function init(){
+  load();
+  buildFixed();buildSeason();buildRentChips();buildMix();buildExtras();syncInputs();
+  bindNum('units','units',0,undefined,function(){$('unitsSlider').value=String(S.units);ensureSliderMax()});
+  bindNum('days','days',1,31);
+  bindNum('plan','plan',0,undefined,function(){ensureSliderMax()});
+  bindNum('rentFixed','rentFixed',0);bindNum('rentPct','rentPct',0,100);
+  bindNum('setup','setup',0);bindNum('deposit','deposit',0);bindNum('reserve','reserve',0);
+  bindNum('tax','tax',0,100);
+  bindNum('chKg','chKg',0);bindNum('batchKg','batchKg',0.1);bindNum('masala','masala',0);bindNum('proc','proc',0);bindNum('waste','waste',0,100);
+  $('taxIncl').addEventListener('change',function(){S.taxIncl=this.checked;update()});
+  $('unitsSlider').addEventListener('input',function(){S.units=n0(this.value);setNum($('units'),S.units);update()});
+  $('kg').addEventListener('input',function(){
+    var m=mixStats(S);
+    if(m.avgG>0){S.units=Math.round(nn(this.value)*1000/m.avgG*100)/100;setNum($('units'),S.units);$('unitsSlider').value=String(S.units);ensureSliderMax();}
+    update();
+  });
+  $('days').addEventListener('change',function(){S.days=Math.min(31,Math.max(1,Math.round(n0(this.value)||1)));setNum($('days'),S.days);update()});
+  document.querySelectorAll('[data-rm]').forEach(function(b){b.addEventListener('click',function(){S.rentMode=b.dataset.rm;syncInputs();update()})});
+
+  /* fixed list */
+  $('fixedList').addEventListener('input',function(e){
+    var row=e.target.closest('.row');if(!row)return;var f=S.fixed[+row.dataset.i];if(!f)return;
+    if(e.target.dataset.f==='name')f.name=e.target.value;
+    else if(e.target.dataset.f==='amt')f.amt=nn(e.target.value);
+    update();
+  });
+  $('fixedList').addEventListener('change',function(e){
+    var row=e.target.closest('.row');if(!row)return;var f=S.fixed[+row.dataset.i];if(!f)return;
+    if(e.target.dataset.f==='on'){f.on=e.target.checked;row.classList.toggle('off',!f.on);update();}
+  });
+  $('fixedList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-f=del]');if(!b)return;var row=b.closest('.row');
+    S.fixed.splice(+row.dataset.i,1);buildFixed();update();
+  });
+  $('addFixed').addEventListener('click',function(){S.fixed.push({id:S.nextId++,name:'New cost',amt:0,on:true});buildFixed();update();
+    var inps=$('fixedList').querySelectorAll('[data-f=name]');if(inps.length){var l=inps[inps.length-1];l.focus();l.select();}});
+  $('seasonGrid').addEventListener('input',function(e){var i=e.target.dataset.s;if(i===undefined)return;S.season[+i]=nn(e.target.value);update()});
+  $('startMonth').addEventListener('change',function(){S.startMonth=+this.value;update()});
+
+  /* view switch */
+  document.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){VIEW=b.dataset.view;update()})});
+
+  /* mix table */
+  $('mixTable').addEventListener('input',function(e){
+    var tr=e.target.closest('tr[data-i]');if(!tr)return;var p=S.products[+tr.dataset.i];if(!p)return;var f=e.target.dataset.f;
+    if(f==='name')p.name=e.target.value;else if(f)p[f]=nn(e.target.value);
+    update();
+  });
+  $('mixTable').addEventListener('click',function(e){
+    var b=e.target.closest('[data-f=del]');if(!b)return;
+    if(S.products.length<=1){toast('Keep at least one product');return}
+    S.products.splice(+b.closest('tr').dataset.i,1);buildMix();update();
+  });
+  $('addProduct').addEventListener('click',function(){S.products.push({name:'New product',price:100,g:100,other:10,share:0,guess:0});buildMix();update();});
+  $('presets').addEventListener('click',function(e){
+    var b=e.target.closest('[data-preset]');if(!b)return;applyPreset(b.dataset.preset);
+  });
+  $('extraTable').addEventListener('input',function(e){
+    var tr=e.target.closest('tr[data-i]');if(!tr)return;var x=S.extras[+tr.dataset.i];if(!x)return;var f=e.target.dataset.f;
+    if(f==='name')x.name=e.target.value;else if(f==='type')x.type=e.target.value;else if(f)x[f]=nn(e.target.value);
+    update();
+  });
+  $('extraTable').addEventListener('click',function(e){
+    var b=e.target.closest('[data-f=del]');if(!b)return;S.extras.splice(+b.closest('tr').dataset.i,1);buildExtras();update();
+  });
+  $('addExtra').addEventListener('click',function(){S.extras.push({name:'New extra',type:'addon',price:10,cost:3,pct:0});buildExtras();update();});
+
+  /* tabs */
+  function showTab(which){
+    var calc=which==='calc';
+    $('tabCalc').setAttribute('aria-selected',String(calc));$('tabMix').setAttribute('aria-selected',String(!calc));
+    $('panelCalc').hidden=!calc;$('panelMix').hidden=calc;
+    $('tabCalc').tabIndex=calc?0:-1;$('tabMix').tabIndex=calc?-1:0;
+    window.scrollTo({top:0});
+  }
+  $('tabCalc').addEventListener('click',function(){showTab('calc')});
+  $('tabMix').addEventListener('click',function(){showTab('mix')});
+  document.querySelector('.tabs').addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var toMix=$('tabCalc').getAttribute('aria-selected')==='true';showTab(toMix?'mix':'calc');(toMix?$('tabMix'):$('tabCalc')).focus();}
+  });
+
+  /* buttons */
+  $('btnCopy').addEventListener('click',copySummary);
+  $('btnReset').addEventListener('click',function(){
+    S=defaults();buildFixed();buildSeason();buildMix();buildExtras();syncInputs();update();toast('Reset to my plan');
+  });
+
+  /* topbar height -> css var */
+  var tb=$('topbar');
+  function setH(){document.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px')}
+  setH();window.addEventListener('resize',setH);
+  if(window.ResizeObserver)new ResizeObserver(setH).observe(tb);
+  update();
+}
+function ensureSliderMax(){var sl=$('unitsSlider');var need=Math.max(300,Math.ceil(nn(S.plan)*3),Math.ceil(nn(S.units)*1.2));if(+sl.max<need)sl.max=String(need)}
+
+function applyPreset(kind){
+  var P=S.products;
+  if(kind==='guess'){P.forEach(function(p){p.share=nn(p.guess)});}
+  else if(kind==='scale'){var t=0;P.forEach(function(p){t+=nn(p.share)});if(t>0)P.forEach(function(p){p.share=Math.round(nn(p.share)/t*10000)/100});
+    var tt=0;P.forEach(function(p){tt+=p.share});var d=Math.round((100-tt)*100)/100;if(P.length&&Math.abs(d)>0){var big=0;P.forEach(function(p,i){if(p.share>P[big].share)big=i});P[big].share=Math.round((P[big].share+d)*100)/100;}}
+  else{
+    var prices=P.map(function(p){return nn(p.price)}).sort(function(a,b){return a-b});
+    var med=prices[Math.floor((prices.length-1)/2)];
+    var ws=P.map(function(p){var base=nn(p.guess)||(100/P.length);var cheap=nn(p.price)<=med;var f=kind==='cheap'?(cheap?2:1):(cheap?1:2);return base*f});
+    var t2=0;ws.forEach(function(w){t2+=w});
+    P.forEach(function(p,i){p.share=t2>0?Math.round(ws[i]/t2*10000)/100:0});
+    var t3=0;P.forEach(function(p){t3+=p.share});var d2=Math.round((100-t3)*100)/100;if(P.length&&d2!==0){var b2=0;P.forEach(function(p,i){if(p.share>P[b2].share)b2=i});P[b2].share=Math.round((P[b2].share+d2)*100)/100;}
+  }
+  buildMix();update();
+  toast(kind==='guess'?'Back to my guess':kind==='scale'?'Shares scaled to 100%':'Preset applied');
+}
+
+function copySummary(){
+  var C=calc(S),u=S.unitName,pb=paybackText(C.payback);
+  var lines=[
+    'TIKKA PROFIT & BREAK-EVEN SUMMARY',
+    'Volume: '+num(C.units,1)+' '+u+'s/day × '+C.days+' days ('+num(C.units*C.m.avgG/1000,1)+' kg boneless chicken/day)',
+    'Average price (after GST): '+inr(C.m.netPrice)+' · average cost: '+inr(C.m.avgCost)+' · I keep per '+u+': '+inr(C.keep),
+    'Monthly sales: '+inr(C.sales)+' · cost of goods: '+inr(C.cogs)+(C.rentPctAmt>0?' · rent % of sales: '+inr(C.rentPctAmt):''),
+    'Fixed costs: '+inr(C.fixedTotal),
+    'Break-even: '+(isFinite(C.be)?num(C.be,0)+' '+u+'s/day':'never'),
+    'Profit / loss per month: '+inr(C.profit),
+    'Cash in my hand per month: '+inr(C.cash),
+    'Total funding: '+inr(C.funding)+' → back in '+pb.big+(pb.sub.indexOf('≈')===0?' ('+pb.sub+')':''),
+    'Modelled numbers, not a forecast.'
+  ];
+  var text=lines.join('\n');
+  function done(ok){toast(ok?'Summary copied':'Could not copy – select and copy manually')}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(function(){done(true)},function(){fallback()})}
+  else fallback();
+  function fallback(){
+    try{var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);done(ok);}
+    catch(e){done(false)}
+  }
+}
+var toastT=null;
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},2200)}
+
+window.BE={calc:calc,mixStats:mixStats,state:function(){return S},defaults:defaults,yearData:yearData};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+</script>
+</body>
+</html>
