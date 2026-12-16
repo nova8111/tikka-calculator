@@ -175,6 +175,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 .expbox td{padding:9px 0;border-top:1px solid var(--line);text-align:right;font-weight:600}
 .expbox td:first-child{font-weight:500}
 .expbox td small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.expbox tr.prof td{border-top:none;color:var(--good);font-weight:800;font-size:17px}
+.expbox tr.prof td.neg{color:var(--bad)}
 .expbox tr.tot td{border-top:2px solid var(--bad);color:var(--bad);font-weight:800;font-size:17px}
 .res3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .res3 .rcard.k-pos{border-top-color:var(--good);background:var(--good-soft)}
@@ -231,7 +233,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
   <div class="expbox"><table>
     <thead><tr><th>Item</th><th>Per day</th><th>Per month</th></tr></thead>
     <tbody>
-      <tr><td>Food cost<small>chicken, masala, other ingredients</small></td><td id="exFoodD">–</td><td id="exFoodM">–</td></tr>
+      <tr class="prof"><td>Profit / loss<small>revenue minus all expenses below</small></td><td id="exProfD">–</td><td id="exProfM">–</td></tr>
+      <tr><td>Food cost<small id="exFoodS">chicken, masala, other ingredients</small></td><td id="exFoodD">–</td><td id="exFoodM">–</td></tr>
       <tr><td>Packaging and consumables</td><td id="exPackD">–</td><td id="exPackM">–</td></tr>
       <tr><td id="exCommL">Platform commission</td><td id="exCommD">–</td><td id="exCommM">–</td></tr>
       <tr><td>Fixed costs<small>staff, rent, marketing, other</small></td><td id="exFixD">–</td><td id="exFixM">–</td></tr>
@@ -470,7 +473,7 @@ function defaults(){
       {id:8,name:'Owner’s salary (paid to me)',amt:0,on:true,owner:true}
     ],
     nextId:20,
-    setup:200000, deposit:45000, reserve:100000,
+    setup:200000, deposit:300000, reserve:100000,
     tax:0, taxIncl:true,
     chKg:250, batchKg:10, masala:1500, proc:1000, waste:5,
     onlineShare:20, onlineComm:25, onlineBasis:'price',
@@ -600,6 +603,7 @@ function inr(x){
   var t='₹'+Math.abs(r).toLocaleString('en-IN');
   return r<0?'−'+t:t;
 }
+function inr2(x){return isFinite(x)?'₹'+x.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}):'–'}
 function num(x,d){if(!isFinite(x))return '–';return x.toLocaleString('en-IN',{maximumFractionDigits:d===undefined?1:d,minimumFractionDigits:0})}
 function pct(x,d){if(!isFinite(x))return '–';return (x*100).toFixed(d===undefined?1:d).replace(/\.0$/,'')+'%'}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -753,7 +757,10 @@ function renderSummary(C){
   card('rvLive','rvLiveM',shopS,' · '+pct(1-o,0)+' of orders');
   card('rvOn','rvOnM',onS,' · '+pct(o,0)+' of orders');
   card('rvTot','rvTotM',C.sales);
-  two('exFoodD','exFoodM',C.cogs);two('exPackD','exPackM',C.consumAmt);two('exCommD','exCommM',C.platformAmt);two('exFixD','exFixM',fixed);two('exTotD','exTotM',exp);
+  two('exFoodD','exFoodM',C.cogs);two('exPackD','exPackM',C.consumAmt);two('exCommD','exCommM',C.platformAmt);two('exFixD','exFixM',fixed);two('exTotD','exTotM',exp);two('exProfD','exProfM',C.profit);
+  $('exProfD').className=$('exProfM').className=cls(C.profit);
+  var tot=C.units*days,fpo=tot>0?C.cogs/tot:C.m.avgCost,ppo=tot>0?C.consumAmt/tot:C.m.consum;
+  $('exFoodS').textContent='chicken, masala, other · '+inr2(fpo)+' per order'+(C.m.avgPrice>0?' ('+pct(fpo/C.m.avgPrice,0)+' of price)':'');
   $('exCommL').innerHTML='Platform commission<small>'+num(nn(S.onlineComm),1)+'% '+(S.onlineBasis==='price'?'of selling price':'of my margin')+' on online orders</small>';
   var pd=C.profit/days;
   $('rsPD').innerHTML=inr(pd)+' <small>/ day</small>';$('rsPD').className='v '+cls(C.profit);
