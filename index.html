@@ -175,7 +175,9 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 .expbox td{padding:9px 0;border-top:1px solid var(--line);text-align:right;font-weight:600}
 .expbox td:first-child{font-weight:500}
 .expbox td small{display:block;font-size:12px;color:var(--muted);font-weight:400}
-.expbox tr.prof td{border-top:none;color:var(--good);font-weight:800;font-size:17px}
+.expbox tr.rev td{border-top:none;font-weight:800;font-size:17px}
+.expbox tr.prof td{border-top:2px solid var(--ink);color:var(--good);font-weight:800;font-size:17px}
+.expbox td:not(:first-child),.expbox th:not(:first-child){white-space:nowrap;padding-left:14px}
 .expbox tr.prof td.neg{color:var(--bad)}
 .expbox tr.tot td{border-top:2px solid var(--bad);color:var(--bad);font-weight:800;font-size:17px}
 .res3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -198,6 +200,9 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
   .rev3,.res3{grid-template-columns:minmax(0,1fr);gap:8px}
   .rcard{padding:10px 14px}.rcard .v{font-size:24px}
   .expbox{padding:8px 12px}.expbox table{font-size:13.5px}
+  .expbox td:not(:first-child),.expbox th:not(:first-child){padding-left:20px}
+  .expbox tr.rev td,.expbox tr.tot td,.expbox tr.prof td{font-size:14px}
+  .expbox th{font-size:10.5px;letter-spacing:.02em}
   main{padding:8px 10px 30px} .card{padding:14px}
   .fn-row{grid-template-columns:1fr;gap:2px} .fn-row .am{text-align:left}
   .barrow{grid-template-columns:1fr}
@@ -233,12 +238,13 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
   <div class="expbox"><table>
     <thead><tr><th>Item</th><th>Per day</th><th>Per month</th></tr></thead>
     <tbody>
-      <tr class="prof"><td>Profit / loss<small>revenue minus all expenses below</small></td><td id="exProfD">–</td><td id="exProfM">–</td></tr>
+      <tr class="rev"><td>Total revenue<small>raw sales, before any deductions</small></td><td id="exRevD">–</td><td id="exRevM">–</td></tr>
       <tr><td>Food cost<small id="exFoodS">chicken, masala, other ingredients</small></td><td id="exFoodD">–</td><td id="exFoodM">–</td></tr>
       <tr><td>Packaging and consumables</td><td id="exPackD">–</td><td id="exPackM">–</td></tr>
       <tr><td id="exCommL">Platform commission</td><td id="exCommD">–</td><td id="exCommM">–</td></tr>
       <tr><td>Fixed costs<small>staff, rent, marketing, other</small></td><td id="exFixD">–</td><td id="exFixM">–</td></tr>
       <tr class="tot"><td>Total expenses</td><td id="exTotD">–</td><td id="exTotM">–</td></tr>
+      <tr class="prof"><td>Profit / loss<small>total revenue minus total expenses</small></td><td id="exProfD">–</td><td id="exProfM">–</td></tr>
     </tbody></table></div>
 
   <div class="shead">3 · Result</div>
@@ -757,7 +763,7 @@ function renderSummary(C){
   card('rvLive','rvLiveM',shopS,' · '+pct(1-o,0)+' of orders');
   card('rvOn','rvOnM',onS,' · '+pct(o,0)+' of orders');
   card('rvTot','rvTotM',C.sales);
-  two('exFoodD','exFoodM',C.cogs);two('exPackD','exPackM',C.consumAmt);two('exCommD','exCommM',C.platformAmt);two('exFixD','exFixM',fixed);two('exTotD','exTotM',exp);two('exProfD','exProfM',C.profit);
+  two('exFoodD','exFoodM',C.cogs);two('exPackD','exPackM',C.consumAmt);two('exCommD','exCommM',C.platformAmt);two('exFixD','exFixM',fixed);two('exTotD','exTotM',exp);two('exProfD','exProfM',C.profit);two('exRevD','exRevM',C.sales);
   $('exProfD').className=$('exProfM').className=cls(C.profit);
   var tot=C.units*days,fpo=tot>0?C.cogs/tot:C.m.avgCost,ppo=tot>0?C.consumAmt/tot:C.m.consum;
   $('exFoodS').textContent='chicken, masala, other · '+inr2(fpo)+' per order'+(C.m.avgPrice>0?' ('+pct(fpo/C.m.avgPrice,0)+' of price)':'');
